@@ -4,13 +4,11 @@ import {
   CheckCircle2,
   Satellite,
   Radio,
-  Sparkles,
   Layers,
   Thermometer,
   Droplets,
   Wheat,
   Activity,
-  Terminal,
   Compass,
 } from "lucide-react";
 import "./AnalysisProgressCard.css";
@@ -111,25 +109,11 @@ export const AnalysisProgressCard: React.FC<AnalysisProgressCardProps> = ({
   const steps = type === "crop" ? CROP_STEPS : MOISTURE_STEPS;
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [progress, setProgress] = useState(15);
-  const [logs, setLogs] = useState<string[]>([
-    "Connecting to Google Earth Engine & Bhoonidhi NRSC APIs...",
-  ]);
 
   useEffect(() => {
     // Step progression timer
     const stepInterval = setInterval(() => {
-      setActiveStepIndex((prev) => {
-        if (prev < steps.length - 1) {
-          const nextIndex = prev + 1;
-          const nextStep = steps[nextIndex];
-          setLogs((prevLogs) => [
-            ...prevLogs.slice(-4),
-            `[${new Date().toLocaleTimeString()}] > ${nextStep.label} (${nextStep.sensor})...`,
-          ]);
-          return nextIndex;
-        }
-        return prev;
-      });
+      setActiveStepIndex((prev) => (prev < steps.length - 1 ? prev + 1 : prev));
     }, 1800);
 
     // Smooth progress bar increment
@@ -150,33 +134,31 @@ export const AnalysisProgressCard: React.FC<AnalysisProgressCardProps> = ({
 
   const title =
     type === "crop"
-      ? "Analyzing Satellite Crop Classification"
-      : "Analyzing Soil & Canopy Moisture Stress";
+      ? "Classifying crop from satellite data"
+      : "Analysing soil and canopy moisture";
 
   const subtitle =
     type === "crop"
-      ? "Synthesizing multi-temporal Sentinel-2 optical bands, Sentinel-1 SAR radar, and Bhoonidhi NRSC data..."
-      : "Fusing NDMI leaf moisture, NDWI surface water, VCI vigor, SAR dielectric backscatter, and Landsat LST...";
+      ? "Combining Sentinel-2 optical, Sentinel-1 radar and ground-truth signals. This usually takes a minute or two."
+      : "Combining NDMI, NDWI, VCI, radar backscatter and land-surface temperature. This usually takes a minute or two.";
+
+  const shownProgress = Math.min(progress, 96);
 
   return (
-    <div className="analysis-progress-card">
-      {/* Top Banner with Radar Pulse */}
+    <div className="analysis-progress-card" role="status" aria-live="polite">
       <div className="analysis-progress-header">
         <div className="analysis-radar-orb">
-          <div className="analysis-radar-pulse"></div>
-          <div className="analysis-radar-ring ring-1"></div>
-          <div className="analysis-radar-ring ring-2"></div>
           {type === "crop" ? (
-            <Wheat className="analysis-orb-icon" size={24} />
+            <Wheat className="analysis-orb-icon" size={20} />
           ) : (
-            <Droplets className="analysis-orb-icon" size={24} />
+            <Droplets className="analysis-orb-icon" size={20} />
           )}
         </div>
 
         <div className="analysis-header-text">
           <div className="analysis-badge-row">
             <span className="analysis-live-badge">
-              <span className="live-dot"></span> LIVE SATELLITE ENGINE
+              <span className="live-dot"></span> Processing
             </span>
             {fieldName && <span className="analysis-field-badge">{fieldName}</span>}
           </div>
@@ -185,22 +167,14 @@ export const AnalysisProgressCard: React.FC<AnalysisProgressCardProps> = ({
         </div>
 
         <div className="analysis-percentage-badge">
-          <span className="percentage-number">{Math.min(progress, 96)}%</span>
-          <span className="percentage-label">Processing</span>
+          <span className="percentage-number">{shownProgress}%</span>
         </div>
       </div>
 
-      {/* Progress Bar */}
       <div className="analysis-bar-container">
-        <div
-          className="analysis-bar-fill"
-          style={{ width: `${Math.min(progress, 96)}%` }}
-        >
-          <div className="analysis-bar-shimmer"></div>
-        </div>
+        <div className="analysis-bar-fill" style={{ width: `${shownProgress}%` }} />
       </div>
 
-      {/* Active Steps Tracker */}
       <div className="analysis-steps-list">
         {steps.map((step, idx) => {
           const isDone = idx < activeStepIndex;
@@ -234,23 +208,7 @@ export const AnalysisProgressCard: React.FC<AnalysisProgressCardProps> = ({
           );
         })}
       </div>
-
-      {/* Live Terminal Telemetry Output */}
-      <div className="analysis-telemetry-box">
-        <div className="telemetry-header">
-          <Terminal size={14} />
-          <span>Real-Time Engine Telemetry</span>
-          <Sparkles size={12} className="telemetry-sparkle" />
-        </div>
-        <div className="telemetry-body">
-          {logs.map((log, i) => (
-            <div key={i} className="telemetry-line">
-              {log}
-            </div>
-          ))}
-          <div className="telemetry-cursor">_</div>
-        </div>
-      </div>
     </div>
   );
 };
+

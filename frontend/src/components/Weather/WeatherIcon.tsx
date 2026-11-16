@@ -39,7 +39,7 @@ export const WeatherIcon: React.FC<WeatherIconProps> = ({
 
     case "partly_cloudy":
       return isDay ? (
-        <CloudSun size={size} color="#15803d" className={`weather-icon-cloudsun ${className}`} />
+        <CloudSun size={size} color="#235347" className={`weather-icon-cloudsun ${className}`} />
       ) : (
         <CloudMoon size={size} color="#60a5fa" className={`weather-icon-cloudmoon ${className}`} />
       );
@@ -48,7 +48,7 @@ export const WeatherIcon: React.FC<WeatherIconProps> = ({
       return <CloudMoon size={size} color="#60a5fa" className={`weather-icon-cloudmoon ${className}`} />;
 
     case "cloudy":
-      return <Cloud size={size} color="#64748b" className={`weather-icon-cloud ${className}`} />;
+      return <Cloud size={size} color="#74857b" className={`weather-icon-cloud ${className}`} />;
 
     case "drizzle":
       return <CloudDrizzle size={size} color="#0284c7" className={`weather-icon-drizzle ${className}`} />;
@@ -63,7 +63,7 @@ export const WeatherIcon: React.FC<WeatherIconProps> = ({
       return <CloudLightning size={size} color="#7c3aed" className={`weather-icon-thunder ${className}`} />;
 
     case "fog":
-      return <CloudFog size={size} color="#94a3b8" className={`weather-icon-fog ${className}`} />;
+      return <CloudFog size={size} color="#9aa79f" className={`weather-icon-fog ${className}`} />;
 
     case "snow":
       return <Snowflake size={size} color="#38bdf8" className={`weather-icon-snow ${className}`} />;

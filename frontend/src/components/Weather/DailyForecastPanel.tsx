@@ -62,8 +62,8 @@ export const DailyForecastPanel: React.FC<DailyForecastPanelProps> = ({ daily })
             <Calendar size={18} />
           </div>
           <div>
-            <h3 className="weather-card-title">10-Day Medium-Range Outlook</h3>
-            <span className="weather-card-subtitle">ECMWF IFS synchronized agricultural projection</span>
+            <h3 className="weather-card-title">10-day outlook</h3>
+            <span className="weather-card-subtitle">ECMWF IFS medium-range forecast · tap a day for details</span>
           </div>
         </div>
       </div>
@@ -77,7 +77,7 @@ export const DailyForecastPanel: React.FC<DailyForecastPanelProps> = ({ daily })
           return (
             <div
               key={day.date}
-              className="daily-forecast-item"
+              className={`daily-forecast-item ${isExpanded ? "is-expanded" : ""}`}
               onClick={() => toggleExpand(idx)}
             >
               <div className="daily-row-main">
@@ -114,20 +114,20 @@ export const DailyForecastPanel: React.FC<DailyForecastPanelProps> = ({ daily })
                 </div>
 
                 {/* Precipitation */}
-                <div className="daily-extra-col" style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.82rem", color: day.precipitation_probability_max > 25 ? "#2563eb" : "#64748b" }}>
+                <div className={`daily-extra-col ${day.precipitation_probability_max > 25 ? "daily-extra-col--rain" : ""}`}>
                   <CloudRain size={14} />
                   <span>{day.precipitation_probability_max}% ({day.precipitation_sum} mm)</span>
                 </div>
 
                 {/* Wind */}
-                <div className="daily-extra-col" style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "0.82rem", color: "#475569" }}>
+                <div className="daily-extra-col">
                   <Wind size={14} />
                   <span>{day.wind_speed_max} km/h</span>
                 </div>
 
                 {/* Expand Toggle */}
-                <div style={{ textAlign: "right", color: "#94a3b8" }}>
-                  {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                <div className="daily-chevron">
+                  {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </div>
               </div>
 
@@ -135,46 +135,46 @@ export const DailyForecastPanel: React.FC<DailyForecastPanelProps> = ({ daily })
               {isExpanded && (
                 <div className="daily-expanded-drawer">
                   <div>
-                    <span style={{ fontSize: "0.74rem", color: "#64748b" }}>Feels Like Range:</span>
-                    <div style={{ fontWeight: 600, fontSize: "0.85rem", color: "#1e293b" }}>
+                    <span className="daily-detail-label">Feels like</span>
+                    <div className="daily-detail-value">
                       {day.apparent_temp_min}°C – {day.apparent_temp_max}°C
                     </div>
                   </div>
 
                   <div>
-                    <span style={{ fontSize: "0.74rem", color: "#64748b" }}>Sun Times (IST):</span>
-                    <div style={{ fontWeight: 600, fontSize: "0.85rem", color: "#1e293b", display: "flex", alignItems: "center", gap: "6px" }}>
-                      <Sunrise size={13} color="#f59e0b" /> {day.sunrise.split("T")[1]?.slice(0, 5) || day.sunrise}
+                    <span className="daily-detail-label">Sunrise / sunset (IST)</span>
+                    <div className="daily-detail-value">
+                      <Sunrise size={13} color="#d97706" /> {day.sunrise.split("T")[1]?.slice(0, 5) || day.sunrise}
                       <Sunset size={13} color="#ea580c" /> {day.sunset.split("T")[1]?.slice(0, 5) || day.sunset}
                     </div>
                   </div>
 
                   <div>
-                    <span style={{ fontSize: "0.74rem", color: "#64748b" }}>Daylight / Sunshine:</span>
-                    <div style={{ fontWeight: 600, fontSize: "0.85rem", color: "#1e293b" }}>
+                    <span className="daily-detail-label">Daylight / sunshine</span>
+                    <div className="daily-detail-value">
                       {day.daylight_duration_hours}h / {day.sunshine_duration_hours}h
                     </div>
                   </div>
 
                   <div>
-                    <span style={{ fontSize: "0.74rem", color: "#64748b" }}>Max Wind Gusts:</span>
-                    <div style={{ fontWeight: 600, fontSize: "0.85rem", color: "#1e293b" }}>
+                    <span className="daily-detail-label">Max wind gusts</span>
+                    <div className="daily-detail-value">
                       {day.wind_gusts_max} km/h ({day.wind_direction_cardinal})
                     </div>
                   </div>
 
                   {day.et0_fao_sum !== null && day.et0_fao_sum !== undefined && (
                     <div>
-                      <span style={{ fontSize: "0.74rem", color: "#64748b" }}>Atmospheric ET₀:</span>
-                      <div style={{ fontWeight: 700, fontSize: "0.85rem", color: "#15803d" }}>
+                      <span className="daily-detail-label">Reference ET₀</span>
+                      <div className="daily-detail-value" style={{ color: "var(--brand)" }}>
                         {day.et0_fao_sum} mm/day
                       </div>
                     </div>
                   )}
 
                   <div>
-                    <span style={{ fontSize: "0.74rem", color: "#64748b" }}>Max UV Index:</span>
-                    <div style={{ fontWeight: 600, fontSize: "0.85rem", color: day.uv_index_max >= 8 ? "#ef4444" : "#f59e0b" }}>
+                    <span className="daily-detail-label">Max UV index</span>
+                    <div className="daily-detail-value" style={{ color: day.uv_index_max >= 8 ? "var(--danger)" : "var(--warning)" }}>
                       {day.uv_index_max} ({day.uv_index_max >= 8 ? "Very High" : day.uv_index_max >= 6 ? "High" : "Moderate"})
                     </div>
                   </div>

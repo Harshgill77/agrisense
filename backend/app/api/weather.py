@@ -33,11 +33,12 @@ async def get_weather_forecast(
         try:
             field = db.query(Field).filter(Field.field_id == field_id).first()
             if field:
+                # The fields table has no name/tehsil/block columns, so read them defensively
                 location_meta = {
                     "field_id": field.field_id,
-                    "field_name": field.field_name or f"Field {field.field_id}",
+                    "field_name": getattr(field, "field_name", None) or f"Field {field.field_id}",
                     "village": field.village,
-                    "tehsil": field.tehsil or field.block,
+                    "tehsil": getattr(field, "tehsil", None) or getattr(field, "block", None),
                     "district": field.district,
                     "state": field.state,
                     "country": field.country or "India",

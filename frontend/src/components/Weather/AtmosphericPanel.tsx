@@ -31,65 +31,48 @@ export const AtmosphericPanel: React.FC<AtmosphericPanelProps> = ({ atmospheric 
             <Gauge size={18} />
           </div>
           <div>
-            <h3 className="weather-card-title">Atmospheric & Humidity Parameters</h3>
-            <span className="weather-card-subtitle">Boundary layer thermodynamics & barometric status</span>
+            <h3 className="weather-card-title">Atmosphere</h3>
+            <span className="weather-card-subtitle">Humidity, pressure, cloud and visibility</span>
           </div>
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "12px" }}>
-        <div style={{ background: "#f8fafc", padding: "12px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.76rem", color: "#64748b", fontWeight: 600 }}>
-            <Droplets size={14} color="#3b82f6" /> Relative Humidity
-          </div>
-          <div style={{ fontSize: "1.3rem", fontWeight: 800, color: "#1e293b", marginTop: "4px" }}>
-            {atmospheric.relative_humidity_percent}%
-          </div>
+      <div className="weather-stat-grid">
+        <div className="weather-stat-tile">
+          <span className="weather-stat-label">
+            <Droplets size={14} color="#2563eb" /> Relative humidity
+          </span>
+          <span className="weather-stat-value">{atmospheric.relative_humidity_percent}%</span>
         </div>
-
-        <div style={{ background: "#f8fafc", padding: "12px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.76rem", color: "#64748b", fontWeight: 600 }}>
-            <Thermometer size={14} color="#06b6d4" /> Dew Point
-          </div>
-          <div style={{ fontSize: "1.3rem", fontWeight: 800, color: "#1e293b", marginTop: "4px" }}>
-            {atmospheric.dew_point_c}°C
-          </div>
+        <div className="weather-stat-tile">
+          <span className="weather-stat-label">
+            <Thermometer size={14} color="#0891b2" /> Dew point
+          </span>
+          <span className="weather-stat-value">{atmospheric.dew_point_c}°C</span>
         </div>
-
-        <div style={{ background: "#f8fafc", padding: "12px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.76rem", color: "#64748b", fontWeight: 600 }}>
-            <Gauge size={14} color="#f59e0b" /> Sea Level Pressure
-          </div>
-          <div style={{ fontSize: "1.3rem", fontWeight: 800, color: "#1e293b", marginTop: "4px" }}>
-            {atmospheric.sea_level_pressure_hpa} <small style={{ fontSize: "0.7rem", color: "#64748b" }}>hPa</small>
-          </div>
+        <div className="weather-stat-tile">
+          <span className="weather-stat-label">
+            <Gauge size={14} color="#d97706" /> Sea-level pressure
+          </span>
+          <span className="weather-stat-value">{atmospheric.sea_level_pressure_hpa} <small className="weather-unit">hPa</small></span>
         </div>
-
-        <div style={{ background: "#f8fafc", padding: "12px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.76rem", color: "#64748b", fontWeight: 600 }}>
-            <Cloud size={14} color="#64748b" /> Cloud Cover
-          </div>
-          <div style={{ fontSize: "1.3rem", fontWeight: 800, color: "#1e293b", marginTop: "4px" }}>
-            {atmospheric.cloud_cover_percent}%
-          </div>
+        <div className="weather-stat-tile">
+          <span className="weather-stat-label">
+            <Cloud size={14} color="#74857b" /> Cloud cover
+          </span>
+          <span className="weather-stat-value">{atmospheric.cloud_cover_percent}%</span>
         </div>
-
-        <div style={{ background: "#f8fafc", padding: "12px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.76rem", color: "#64748b", fontWeight: 600 }}>
-            <Eye size={14} color="#10b981" /> Visibility
-          </div>
-          <div style={{ fontSize: "1.3rem", fontWeight: 800, color: "#1e293b", marginTop: "4px" }}>
-            {atmospheric.visibility_km} <small style={{ fontSize: "0.7rem", color: "#64748b" }}>km</small>
-          </div>
+        <div className="weather-stat-tile">
+          <span className="weather-stat-label">
+            <Eye size={14} color="#0d9488" /> Visibility
+          </span>
+          <span className="weather-stat-value">{atmospheric.visibility_km} <small className="weather-unit">km</small></span>
         </div>
-
-        <div style={{ background: "#f8fafc", padding: "12px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.76rem", color: "#64748b", fontWeight: 600 }}>
-            <Activity size={14} color="#8b5cf6" /> Vapor Pressure Deficit
-          </div>
-          <div style={{ fontSize: "1.3rem", fontWeight: 800, color: "#1e293b", marginTop: "4px" }}>
-            {atmospheric.vpd_kpa} <small style={{ fontSize: "0.7rem", color: "#64748b" }}>kPa</small>
-          </div>
+        <div className="weather-stat-tile">
+          <span className="weather-stat-label">
+            <Activity size={14} color="#7c3aed" /> Vapour pressure deficit
+          </span>
+          <span className="weather-stat-value">{atmospheric.vpd_kpa} <small className="weather-unit">kPa</small></span>
         </div>
       </div>
     </div>

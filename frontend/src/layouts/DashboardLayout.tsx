@@ -1,21 +1,21 @@
-import React, { useState, useEffect, createContext, useContext } from "react";
+import React, { useState, useEffect, createContext, useContext, Suspense } from "react";
 import { Link, useLocation, useNavigate, Outlet } from "react-router-dom";
 import {
-  LayoutDashboard,
+  Home as HomeIcon,
+  Map as MapIcon,
   History,
   CloudSun,
   Settings,
   LogOut,
   Calendar,
-  Bell,
-  User,
   Menu,
-  ChevronLeft,
-  ChevronRight
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import ApiService from "../services/api";
-import sideBG from "../assets/sideBG.png";
-import "../App.css"
+import AppErrorBoundary from "../components/AppErrorBoundary";
+import LeafMark from "../components/LeafMark";
+
 // Create context to share active Field ID across Dashboard / History
 interface FieldContextType {
   activeFieldId: string | null;
@@ -30,6 +30,8 @@ interface FieldContextType {
   setCropGrid: (grid: any | null) => void;
   moistureGrid: any | null;
   setMoistureGrid: (grid: any | null) => void;
+  user: { name: string; email: string } | null;
+  currentSeason: string;
 }
 
 export const FieldContext = createContext<FieldContextType>({
@@ -45,9 +47,23 @@ export const FieldContext = createContext<FieldContextType>({
   setCropGrid: () => { },
   moistureGrid: null,
   setMoistureGrid: () => { },
+  user: null,
+  currentSeason: "",
 });
 
 export const useFieldContext = () => useContext(FieldContext);
+
+const ANALYSIS_PATHS = ["/area-selection", "/crop-analysis", "/moisture-analysis"];
+
+const PAGE_TITLES: Record<string, { section?: string; title: string }> = {
+  "/home": { title: "Home" },
+  "/area-selection": { section: "Field analysis", title: "Select area" },
+  "/crop-analysis": { section: "Field analysis", title: "Crop classification" },
+  "/moisture-analysis": { section: "Field analysis", title: "Moisture stress" },
+  "/history": { title: "Field history" },
+  "/weather": { title: "Weather" },
+  "/settings": { title: "Settings" },
+};
 
 const DashboardLayout: React.FC = () => {
   const location = useLocation();
@@ -58,9 +74,18 @@ const DashboardLayout: React.FC = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Shared field info
-  const [activeFieldId, setActiveFieldId] = useState<string | null>(null);
-  const [selectedFieldData, setSelectedFieldData] = useState<any | null>(null);
+  // Shared field info, restored from the last session so a page reload keeps the active field
+  const [selectedFieldData, setSelectedFieldData] = useState<any | null>(() => {
+    try {
+      const saved = localStorage.getItem("agrisense_selected_field");
+      return saved && localStorage.getItem("agrisense_active_field_id") ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [activeFieldId, setActiveFieldId] = useState<string | null>(() =>
+    selectedFieldData ? localStorage.getItem("agrisense_active_field_id") || null : null,
+  );
   const [areaUnit, setAreaUnit] = useState<"hectares" | "acres">("hectares");
 
   // Shared map overlay info
@@ -89,7 +114,6 @@ const DashboardLayout: React.FC = () => {
       return;
     }
 
-
     ApiService.getMe()
       .then((data) => setUser(data))
       .catch(() => {
@@ -108,39 +132,42 @@ const DashboardLayout: React.FC = () => {
     }
   }, [activeFieldId, selectedFieldData]);
 
-  useEffect(() => {
-    const savedField = localStorage.getItem("agrisense_selected_field");
-    const savedFieldId = localStorage.getItem("agrisense_active_field_id");
-    if (savedField && savedFieldId) {
-      try {
-        setSelectedFieldData(JSON.parse(savedField));
-        setActiveFieldId(savedFieldId);
-      } catch {
-        localStorage.removeItem("agrisense_selected_field");
-        localStorage.removeItem("agrisense_active_field_id");
-      }
-    }
-  }, []);
 
   const handleLogout = () => {
     ApiService.logout();
     localStorage.removeItem("agrisense_selected_field");
     localStorage.removeItem("agrisense_active_field_id");
-    navigate("/login");
+    navigate("/");
   };
 
-  const navItems = [
-    { path: "/area-selection", label: "Area Selection", icon: LayoutDashboard },
-    { path: "/history", label: "History", icon: History },
-    { path: "/weather", label: "Weather", icon: CloudSun },
-    { path: "/settings", label: "Settings", icon: Settings },
+  const navGroups = [
+    {
+      label: "Overview",
+      items: [{ path: "/home", label: "Home", icon: HomeIcon, match: ["/home"] }],
+    },
+    {
+      label: "Analyse",
+      items: [
+        { path: "/area-selection", label: "Field Analysis", icon: MapIcon, match: ANALYSIS_PATHS },
+        { path: "/history", label: "Field History", icon: History, match: ["/history"] },
+        { path: "/weather", label: "Weather", icon: CloudSun, match: ["/weather"] },
+      ],
+    },
+    {
+      label: "Account",
+      items: [{ path: "/settings", label: "Settings", icon: Settings, match: ["/settings"] }],
+    },
   ];
+
 
   const currentDateStr = new Date().toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric"
   });
+
+  const pageTitle = PAGE_TITLES[location.pathname] ?? { title: "AgriSense" };
+  const initial = user?.name?.charAt(0).toUpperCase() ?? "";
 
   return (
     <FieldContext.Provider
@@ -156,277 +183,154 @@ const DashboardLayout: React.FC = () => {
         cropGrid,
         setCropGrid,
         moistureGrid,
-        setMoistureGrid
+        setMoistureGrid,
+        user,
+        currentSeason,
       }}
     >
-      <div className="layout-container" style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
-
-        {/* Sidebar backdrop for mobile */}
+      <div className="layout-container">
         {isMobileMenuOpen && (
-          <div
-            onClick={() => setIsMobileMenuOpen(false)}
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              width: "100%",
-              height: "100%",
-              backgroundColor: "rgba(0,0,0,0.5)",
-              zIndex: 99,
-            }}
-          />
+          <div className="sidebar-backdrop" onClick={() => setIsMobileMenuOpen(false)} />
         )}
 
-        {/* LEFT SIDEBAR */}
+        {/* Sidebar */}
         <aside
-          style={{
-            width: isSidebarCollapsed ? "var(--sidebar-collapsed-width)" : "var(--sidebar-width)",
-            backgroundImage: `url(${sideBG})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-            color: "var(--sidebar-text)",
-            borderRight: "1px solid var(--sidebar-border)",
-            display: "flex",
-            flexDirection: "column",
-            transition: "width 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-            zIndex: 100,
-            position: "relative",
-          }}
-          className={`sidebar-shell ${isMobileMenuOpen ? "mobile-open" : ""}`}
+          className={`sidebar-shell ${isSidebarCollapsed ? "is-collapsed" : ""} ${isMobileMenuOpen ? "mobile-open" : ""}`}
         >
-          {/* Logo and Brand */}
-          <div
-            style={{
-              padding: "24px 16px",
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              borderBottom: "1px solid var(--sidebar-border)",
-              overflow: "hidden",
-              whiteSpace: "nowrap"
-            }}
-          >
-            {/* AgriSense Logo (Leaf Icon) */}
-            <div
-              style={{
-                width: "40px",
-                height: "40px",
-                borderRadius: "8px",
-                backgroundColor: "#166534",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 2C12 2 6 7 6 12C6 16.4 9.6 20 14 20C17.4 20 18 17 18 15C18 10 12 2 12 2Z" fill="#22c55e" />
-                <path d="M12 2C12 2 16 6 16 10C16 13 14 15 12 15C10 15 9 13.5 9 12C9 9 12 2 12 2Z" fill="#4ade80" />
-                <path d="M12 15V22" stroke="#166534" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-            </div>
-
+          <div className="sidebar-brand">
+            <span className="brand-mark"><LeafMark /></span>
             {!isSidebarCollapsed && (
-              <div style={{ display: "flex", flexDirection: "column" }}>
-                <span style={{ fontSize: "24px", fontWeight: "bold", color: "#ffffff", fontFamily: "var(--font-primary)" }}>AgriSense</span>
-                <span style={{ fontSize: "16px", color: "#22c55e", fontWeight: 500 }}>AI Irrigation Advisor</span>
-              </div>
+              <span className="brand-text">
+                <span className="brand-name">AgriSense</span>
+                <span className="brand-tagline">Field intelligence</span>
+              </span>
             )}
           </div>
 
-          {/* Navigation Links */}
-          <nav style={{ flex: 1, padding: "20px 12px", display: "flex", flexDirection: "column", gap: "6px" }}>
-            {navItems.map((item) => {
-              const isActive = location.pathname === item.path;
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    setIsMobileMenuOpen(false);
-                    navigate(item.path);
-                  }}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "12px",
-                    padding: "12px 14px",
-                    borderRadius: "8px",
-                    textDecoration: "none",
-                    color: isActive ? "var(--sidebar-text-active)" : "var(--sidebar-text)",
-                    backgroundColor: isActive ? "var(--sidebar-active-bg)" : "transparent",
-                    transition: "all 0.2s",
-                    fontWeight: isActive ? 600 : 500,
-                  }}
-                  className="nav-link-item"
-                >
-                  <Icon size={20} color={isActive ? "#22c55e" : "var(--sidebar-text)"} />
-                  {!isSidebarCollapsed && <span>{item.label}</span>}
-                </Link>
-              );
-            })}
+          <nav className="sidebar-nav" aria-label="Main">
+            {navGroups.map((group) => (
+              <React.Fragment key={group.label}>
+                {!isSidebarCollapsed && <span className="sidebar-section-label">{group.label}</span>}
+                {group.items.map((item) => {
+                  const isActive = item.match.includes(location.pathname);
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      title={isSidebarCollapsed ? item.label : undefined}
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        setIsMobileMenuOpen(false);
+                        navigate(item.path);
+                      }}
+                      className={`nav-link-item ${isActive ? "is-active" : ""}`}
+                    >
+                      <Icon size={18} strokeWidth={1.9} />
+                      {!isSidebarCollapsed && <span>{item.label}</span>}
+                    </Link>
+                  );
+                })}
+              </React.Fragment>
+            ))}
           </nav>
 
-          {/* Bottom Sidebar Collapse & Logout */}
-          <div
-            style={{
-              padding: "16px 12px",
-              borderTop: "1px solid var(--sidebar-border)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "8px"
-            }}
-          >
-            <button
-              onClick={handleLogout}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "12px",
-                padding: "12px 14px",
-                width: "100%",
-                borderRadius: "8px",
-                color: "#ef4444",
-                textAlign: "left",
-              }}
-              className="nav-link-item logout-btn"
-            >
-              <LogOut size={20} />
-              {!isSidebarCollapsed && <span>Logout</span>}
-            </button>
-
+          <div className="sidebar-footer">
+            <div className="sidebar-user">
+              <span className="avatar">{initial}</span>
+              {!isSidebarCollapsed && (
+                <>
+                  <span className="sidebar-user-meta">
+                    <strong>{user?.name ?? " "}</strong>
+                    <span>{user?.email ?? " "}</span>
+                  </span>
+                  <button onClick={handleLogout} className="logout-btn" title="Log out" aria-label="Log out">
+                    <LogOut size={16} />
+                  </button>
+                </>
+              )}
+            </div>
+            {isSidebarCollapsed && (
+              <button onClick={handleLogout} className="collapse-btn-desktop" title="Log out" aria-label="Log out">
+                <LogOut size={16} />
+              </button>
+            )}
             <button
               onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: isSidebarCollapsed ? "center" : "flex-end",
-                padding: "8px",
-                width: "100%",
-                borderRadius: "8px",
-                color: "var(--sidebar-text)",
-                marginTop: "4px"
-              }}
               className="collapse-btn-desktop"
+              aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
-              {isSidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+              {isSidebarCollapsed ? <PanelLeftOpen size={16} /> : <><PanelLeftClose size={16} /><span>Collapse</span></>}
             </button>
           </div>
         </aside>
 
-        {/* MAIN BODY AREA */}
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-
-          {/* TOP HEADER */}
+        {/* Main */}
+        <div className="main-shell">
           <header className="app-topbar">
-            {/* Mobile Sidebar Toggle & Page Title */}
             <div className="topbar-title-group">
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 className="mobile-menu-toggle topbar-icon-button"
+                aria-label="Open menu"
               >
-                <Menu size={24} />
+                <Menu size={20} />
               </button>
-              <div>
-                <span className="topbar-eyebrow">AgriSense workspace</span>
-                <h2 className="topbar-page-title">
-                  {location.pathname === "/area-selection" && "Field intelligence"}
-                  {location.pathname === "/crop-analysis" && "Crop analysis"}
-                  {location.pathname === "/moisture-analysis" && "Soil moisture analysis"}
-                  {location.pathname === "/history" && "Field library"}
-                  {location.pathname === "/weather" && "Weather intelligence"}
-                  {location.pathname === "/settings" && "Account settings"}
-                </h2>
+              <div className="topbar-crumbs">
+                {pageTitle.section && (
+                  <>
+                    <span>{pageTitle.section}</span>
+                    <span className="sep">/</span>
+                  </>
+                )}
+                <strong>{pageTitle.title}</strong>
               </div>
             </div>
 
-            {/* Header Widgets / Status area */}
             <div className="header-meta-group">
-              {/* Active Field Badge & Season Info */}
-              <div className="header-field-badge">
-                <span className="field-badge-season"><i />{currentSeason}</span>
-                <span className="field-badge-id">
-                  {activeFieldId ? `Field ID: ${activeFieldId}` : "No Field Selected"}
-                </span>
-              </div>
-
-              {/* Date */}
-              <div className="topbar-date">
-                <Calendar size={14} />
-                <span>{currentDateStr}</span>
-              </div>
-
-              {/* Notification Bell */}
-              <button className="topbar-icon-button notification-button" aria-label="View notifications">
-                <Bell size={20} />
-                <span className="notification-dot" />
-              </button>
-
-              {/* User Avatar */}
+              <span className="topbar-chip topbar-chip--season" title="Current cropping season">
+                <i className="dot" />
+                {currentSeason}
+              </span>
+              <span
+                className={`topbar-chip topbar-chip--field ${activeFieldId ? "" : "topbar-chip--muted"}`}
+                title="Active field"
+              >
+                {activeFieldId ? <span className="mono">{activeFieldId}</span> : "No field selected"}
+              </span>
+              <span className="topbar-chip topbar-chip--date">
+                <Calendar size={13} />
+                {currentDateStr}
+              </span>
               <button
-                className="topbar-profile"
+                className="topbar-avatar-btn"
                 onClick={() => navigate("/settings")}
                 aria-label="Open account settings"
+                title={user?.name}
               >
-                <span className="topbar-avatar">
-                  {user ? user.name.charAt(0).toUpperCase() : <User size={18} />}
-                </span>
-                {!isSidebarCollapsed && user && (
-                  <span className="header-username">
-                    <span>{user.name}</span>
-                    <small>Farm manager</small>
-                  </span>
-                )}
+                <span className="avatar">{initial}</span>
               </button>
-
             </div>
           </header>
 
-          {/* MAIN PAGE VIEW CONTENT */}
-          <main style={{ flex: 1, overflowY: "auto", padding: "2px"  }} className="main-content-scroll">
-            <Outlet />
+          <main className="main-content-scroll">
+            <div className="page-container">
+              <AppErrorBoundary key={location.pathname}>
+              <Suspense
+                fallback={
+                  <div className="route-loading" role="status" aria-label="Loading">
+                    <span className="spinner" />
+                  </div>
+                }
+              >
+                <Outlet />
+              </Suspense>
+              </AppErrorBoundary>
+            </div>
           </main>
-
         </div>
       </div>
-
-      {/* Styled Responsive overrides using standard CSS inject */}
-      <style>{`
-        @media (max-width: 1024px) {
-          .weather-badges-container {
-            display: none !important;
-          }
-        }
-        @media (max-width: 768px) {
-          .mobile-menu-toggle {
-            display: block !important;
-          }
-          .sidebar-shell {
-            position: fixed !important;
-            top: 0;
-            left: 0;
-            height: 100vh;
-            width: var(--sidebar-width) !important;
-            transform: translateX(-100%);
-            transition: transform 0.3s ease;
-          }
-          .sidebar-shell.mobile-open {
-            transform: translateX(0);
-          }
-          .collapse-btn-desktop {
-            display: none !important;
-          }
-          .header-meta-group {
-            gap: 12px !important;
-          }
-          .header-field-badge, .header-username {
-            display: none !important;
-          }
-        }
-      `}</style>
     </FieldContext.Provider>
   );
 };

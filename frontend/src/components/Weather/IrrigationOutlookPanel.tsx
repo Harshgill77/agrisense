@@ -33,75 +33,66 @@ export const IrrigationOutlookPanel: React.FC<IrrigationOutlookProps> = ({ outlo
             <Droplets size={18} />
           </div>
           <div>
-            <h3 className="weather-card-title">Irrigation Weather Outlook</h3>
-            <span className="weather-card-subtitle">Atmospheric Water Balance & Field Scheduling Guidance</span>
+            <h3 className="weather-card-title">Irrigation outlook</h3>
+            <span className="weather-card-subtitle">Atmospheric water balance and scheduling guidance</span>
           </div>
         </div>
 
         <div className={`irrigation-risk-badge irrigation-risk-${outlook.risk_level}`}>
-          <AlertCircle size={14} />
-          <span>Irrigation Demand Risk: {outlook.risk_level}</span>
+          <AlertCircle size={13} />
+          <span>Demand risk: {outlook.risk_level}</span>
         </div>
       </div>
 
       <div className="irrigation-outlook-box">
-        <h4 style={{ fontSize: "1.05rem", fontWeight: 700, color: "#14532d", marginBottom: "6px" }}>
-          {outlook.advisory_headline}
-        </h4>
+        <div className="irrigation-advisory">
+          <h4>{outlook.advisory_headline}</h4>
+          <p>{outlook.advisory_body}</p>
+        </div>
 
-        <p style={{ fontSize: "0.88rem", color: "#334155", lineHeight: 1.5 }}>
-          {outlook.advisory_body}
-        </p>
-
-        {/* Atmospheric Water Balance Metrics */}
+        {/* Atmospheric water balance */}
         <div className="water-balance-strip">
           <div className="balance-item">
-            <span className="balance-label">48h Rain Forecast</span>
-            <span className="balance-val" style={{ color: "#2563eb" }}>
+            <span className="balance-label">48h rain forecast</span>
+            <span className="balance-val" style={{ color: "var(--info)" }}>
               {outlook.forecast_rainfall_48h_mm} mm
             </span>
           </div>
 
           <div className="balance-item">
-            <span className="balance-label">48h ET₀ Demand</span>
-            <span className="balance-val" style={{ color: "#15803d" }}>
+            <span className="balance-label">48h ET₀ demand</span>
+            <span className="balance-val" style={{ color: "var(--brand)" }}>
               {outlook.forecast_et0_48h_mm} mm
             </span>
           </div>
 
           <div className="balance-item">
-            <span className="balance-label">48h Net Deficit</span>
-            <span className="balance-val" style={{ color: outlook.net_atmospheric_deficit_48h_mm > 6 ? "#ea580c" : "#1e293b" }}>
+            <span className="balance-label">48h net deficit</span>
+            <span className="balance-val" style={{ color: outlook.net_atmospheric_deficit_48h_mm > 6 ? "#c2410c" : "var(--text)" }}>
               {outlook.net_atmospheric_deficit_48h_mm > 0 ? `-${outlook.net_atmospheric_deficit_48h_mm}` : `+${Math.abs(outlook.net_atmospheric_deficit_48h_mm)}`} mm
             </span>
           </div>
 
           <div className="balance-item">
-            <span className="balance-label">48h Rain Probability</span>
-            <span className="balance-val" style={{ color: "#4f46e5" }}>
-              {outlook.rain_probability_max_48h}%
-            </span>
+            <span className="balance-label">48h rain probability</span>
+            <span className="balance-val">{outlook.rain_probability_max_48h}%</span>
           </div>
 
           <div className="balance-item">
-            <span className="balance-label">7-Day Dry Window</span>
-            <span className="balance-val" style={{ color: "#64748b" }}>
-              {outlook.upcoming_dry_days_count} Days
-            </span>
+            <span className="balance-label">7-day dry window</span>
+            <span className="balance-val">{outlook.upcoming_dry_days_count} days</span>
           </div>
         </div>
 
-        {/* Recommended Field Actions */}
+        {/* Recommended field actions */}
         {outlook.field_actions.length > 0 && (
-          <div style={{ marginTop: "14px" }}>
-            <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#166534", textTransform: "uppercase", letterSpacing: "0.03em" }}>
-              Recommended Agronomic Actions
-            </span>
+          <div>
+            <span className="weather-label">Recommended actions</span>
 
             <div className="irrigation-action-list">
               {outlook.field_actions.map((act, i) => (
                 <div key={i} className="irrigation-action-item">
-                  <CheckCircle2 size={16} color="#16a34a" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <CheckCircle2 size={16} />
                   <span>{act}</span>
                 </div>
               ))}
@@ -109,9 +100,9 @@ export const IrrigationOutlookPanel: React.FC<IrrigationOutlookProps> = ({ outlo
           </div>
         )}
 
-        {/* Transparent Disclaimer */}
-        <div style={{ display: "flex", alignItems: "flex-start", gap: "8px", marginTop: "16px", padding: "10px 12px", background: "rgba(255,255,255,0.6)", borderRadius: "8px", border: "1px solid #e2e8f0", fontSize: "0.76rem", color: "#64748b" }}>
-          <HelpCircle size={15} style={{ flexShrink: 0, marginTop: 1, color: "#94a3b8" }} />
+        {/* Disclaimer */}
+        <div className="weather-disclaimer">
+          <HelpCircle size={14} />
           <span>{outlook.scientific_disclaimer}</span>
         </div>
       </div>

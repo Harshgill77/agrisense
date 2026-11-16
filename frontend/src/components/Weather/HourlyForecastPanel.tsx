@@ -18,6 +18,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import WeatherIcon from "./WeatherIcon";
+import { AXIS_LINE, AXIS_TICK, BAR_CURSOR, GRID, LINE_CURSOR } from "./chartTheme";
 
 interface HourlyItem {
   time: string;
@@ -63,18 +64,9 @@ export const HourlyForecastPanel: React.FC<HourlyForecastPanelProps> = ({ hourly
     if (active && payload && payload.length) {
       const data = payload[0].payload;
       return (
-        <div
-          style={{
-            background: "rgba(15, 23, 42, 0.92)",
-            color: "#ffffff",
-            padding: "8px 12px",
-            borderRadius: "8px",
-            fontSize: "0.8rem",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-          }}
-        >
-          <div style={{ fontWeight: 700, marginBottom: "4px", color: "#4ade80" }}>
-            {label} — {data.condition}
+        <div className="weather-chart-tooltip">
+          <div className="weather-chart-tooltip-title">
+            {label} · {data.condition}
           </div>
           {activeTab === "temp" && (
             <>
@@ -108,8 +100,8 @@ export const HourlyForecastPanel: React.FC<HourlyForecastPanelProps> = ({ hourly
             <Clock size={18} />
           </div>
           <div>
-            <h3 className="weather-card-title">Hourly Forecast (Next 24 Hours)</h3>
-            <span className="weather-card-subtitle">Detailed atmospheric progression</span>
+            <h3 className="weather-card-title">Next 24 hours</h3>
+            <span className="weather-card-subtitle">Hourly forecast and trend</span>
           </div>
         </div>
 
@@ -162,46 +154,48 @@ export const HourlyForecastPanel: React.FC<HourlyForecastPanelProps> = ({ hourly
       </div>
 
       {/* Dynamic Metric Trend Chart */}
-      <div style={{ height: 160, width: "100%", marginTop: "14px" }}>
+      <div className="weather-chart" style={{ height: 170 }}>
         <ResponsiveContainer width="100%" height="100%">
           {activeTab === "rain" ? (
             <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-              <XAxis dataKey="time" tick={{ fontSize: 11, fill: "#64748b" }} interval={2} />
-              <YAxis tick={{ fontSize: 11, fill: "#64748b" }} unit="%" />
-              <Tooltip content={<CustomTooltip />} />
-              <Bar dataKey="rainProb" fill="#3b82f6" radius={[4, 4, 0, 0]} name="Rain Probability" />
+              <CartesianGrid stroke={GRID} vertical={false} />
+              <XAxis dataKey="time" tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={false} interval={2} />
+              <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} unit="%" />
+              <Tooltip content={<CustomTooltip />} cursor={BAR_CURSOR} />
+              <Bar dataKey="rainProb" fill="#3b82f6" radius={[3, 3, 0, 0]} maxBarSize={18} name="Rain Probability" />
             </BarChart>
           ) : (
             <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="tempGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#22c55e" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#22c55e" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="#8eb69b" stopOpacity={0.2} />
+                  <stop offset="95%" stopColor="#8eb69b" stopOpacity={0.0} />
                 </linearGradient>
                 <linearGradient id="humidityGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0284c7" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#0284c7" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="#2563eb" stopOpacity={0.16} />
+                  <stop offset="95%" stopColor="#2563eb" stopOpacity={0.0} />
                 </linearGradient>
                 <linearGradient id="windGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="#0d9488" stopOpacity={0.18} />
+                  <stop offset="95%" stopColor="#0d9488" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-              <XAxis dataKey="time" tick={{ fontSize: 11, fill: "#64748b" }} interval={2} />
+              <CartesianGrid stroke={GRID} vertical={false} />
+              <XAxis dataKey="time" tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={false} interval={2} />
               <YAxis
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={AXIS_TICK}
+                axisLine={false}
+                tickLine={false}
                 unit={activeTab === "temp" ? "°C" : activeTab === "humidity" ? "%" : " km/h"}
               />
-              <Tooltip content={<CustomTooltip />} />
+              <Tooltip content={<CustomTooltip />} cursor={LINE_CURSOR} />
               {activeTab === "temp" && (
                 <>
                   <Area
                     type="monotone"
                     dataKey="temp"
-                    stroke="#16a34a"
-                    strokeWidth={2.5}
+                    stroke="#235347"
+                    strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#tempGradient)"
                     name="Temperature"
@@ -209,7 +203,7 @@ export const HourlyForecastPanel: React.FC<HourlyForecastPanelProps> = ({ hourly
                   <Area
                     type="monotone"
                     dataKey="feelsLike"
-                    stroke="#94a3b8"
+                    stroke="#9aa79f"
                     strokeWidth={1.5}
                     strokeDasharray="4 4"
                     fill="none"
@@ -221,8 +215,8 @@ export const HourlyForecastPanel: React.FC<HourlyForecastPanelProps> = ({ hourly
                 <Area
                   type="monotone"
                   dataKey="humidity"
-                  stroke="#0284c7"
-                  strokeWidth={2.5}
+                  stroke="#2563eb"
+                  strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#humidityGradient)"
                   name="Humidity"
@@ -232,8 +226,8 @@ export const HourlyForecastPanel: React.FC<HourlyForecastPanelProps> = ({ hourly
                 <Area
                   type="monotone"
                   dataKey="wind"
-                  stroke="#059669"
-                  strokeWidth={2.5}
+                  stroke="#0d9488"
+                  strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#windGradient)"
                   name="Wind Speed"

@@ -35,3 +35,16 @@ postgres_data/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Local databases (contain user accounts and password hashes)
+*.db
+*.sqlite
+*.sqlite3
+
+# Python caches anywhere in the tree
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local Claude Code settings (per machine)
+.claude/settings.local.json

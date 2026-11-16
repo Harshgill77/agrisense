@@ -13,6 +13,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
+import { AXIS_LINE, AXIS_TICK, BAR_CURSOR, GRID, TOOLTIP_LABEL_STYLE, TOOLTIP_STYLE } from "./chartTheme";
 
 interface SoilMoistureDepth {
   depth_label: string;
@@ -46,16 +47,16 @@ export const AgriculturalWeatherPanel: React.FC<AgriculturalWeatherProps> = ({ a
   const getSoilStatusColor = (status: string) => {
     if (status.includes("Dry")) return "#ef4444";
     if (status.includes("Moderate Deficit")) return "#f59e0b";
-    if (status.includes("Adequate")) return "#10b981";
+    if (status.includes("Adequate")) return "#5e9c7c";
     return "#3b82f6";
   };
 
   const getVpdColor = (status: string) => {
-    if (status.includes("Low")) return { bg: "#eff6ff", text: "#1d4ed8", border: "#bfdbfe" };
-    if (status.includes("Optimal")) return { bg: "#f0fdf4", text: "#15803d", border: "#bbf7d0" };
-    if (status.includes("Moderate")) return { bg: "#fefce8", text: "#a16207", border: "#fef08a" };
+    if (status.includes("Low")) return { bg: "#eff6ff", text: "#1e40af", border: "#cfe0fd" };
+    if (status.includes("Optimal")) return { bg: "#eef8f0", text: "#163832", border: "#c6e3cf" };
+    if (status.includes("Moderate")) return { bg: "#fffbeb", text: "#92400e", border: "#fde3a7" };
     if (status.includes("High")) return { bg: "#fff7ed", text: "#c2410c", border: "#fed7aa" };
-    return { bg: "#fef2f2", text: "#b91c1c", border: "#fecaca" };
+    return { bg: "#fef2f2", text: "#991b1b", border: "#fbd0d0" };
   };
 
   const vpdColors = getVpdColor(agricultural.vpd_status);
@@ -68,66 +69,66 @@ export const AgriculturalWeatherPanel: React.FC<AgriculturalWeatherProps> = ({ a
             <Sprout size={18} />
           </div>
           <div>
-            <h3 className="weather-card-title">Agricultural Weather Intelligence</h3>
-            <span className="weather-card-subtitle">FAO-56 Evapotranspiration, Multi-depth Soil & Plant Transpiration Stress</span>
+            <h3 className="weather-card-title">Crop water & soil</h3>
+            <span className="weather-card-subtitle">FAO-56 evapotranspiration, soil moisture by depth and vapour pressure deficit</span>
           </div>
         </div>
       </div>
 
       <div className="agri-intel-grid">
-        {/* Card 1: Reference Evapotranspiration (ET0) */}
-        <div style={{ background: "#ffffff", padding: "16px", borderRadius: "12px", border: "1px solid #e2e8f0" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px" }}>
+        {/* Reference evapotranspiration (ET0) */}
+        <div className="weather-subpanel">
+          <div className="weather-subpanel-head">
             <div>
-              <span style={{ fontSize: "0.78rem", textTransform: "uppercase", letterSpacing: "0.04em", color: "#64748b", fontWeight: 700 }}>
-                Reference ET₀ (FAO-56)
-              </span>
-              <div style={{ fontSize: "2rem", fontWeight: 800, color: "#15803d", marginTop: "2px" }}>
-                {agricultural.et0_today_mm} <small style={{ fontSize: "1rem", color: "#64748b", fontWeight: 500 }}>mm/day</small>
+              <span className="weather-label">Reference ET₀ (FAO-56)</span>
+              <div className="weather-big-value" style={{ color: "var(--brand)" }}>
+                {agricultural.et0_today_mm} <small className="weather-unit">mm/day</small>
               </div>
             </div>
-            <span className="location-chip" style={{ background: "rgba(22, 101, 52, 0.08)" }}>
-              7-Day Sum: {agricultural.et0_weekly_total_mm} mm
+            <span className="location-chip location-chip--green">
+              7-day sum: {agricultural.et0_weekly_total_mm} mm
             </span>
           </div>
 
-          <p style={{ fontSize: "0.83rem", color: "#475569", lineHeight: 1.45, marginBottom: "14px" }}>
+          <p className="weather-body-text" style={{ marginBottom: 14 }}>
             {agricultural.et0_interpretation}
           </p>
 
-          <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "#64748b", textTransform: "uppercase" }}>
-            7-Day ET₀ vs. Rainfall Forecast
-          </span>
+          <span className="weather-label">7-day ET₀ vs rainfall</span>
 
-          <div style={{ height: 130, width: "100%", marginTop: "6px" }}>
+          <div className="weather-chart" style={{ height: 130, marginTop: 6 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={agricultural.et0_trend} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                <XAxis dataKey="day" tick={{ fontSize: 10, fill: "#64748b" }} />
-                <YAxis tick={{ fontSize: 10, fill: "#64748b" }} unit="mm" />
+                <CartesianGrid stroke={GRID} vertical={false} />
+                <XAxis dataKey="day" tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={false} />
+                <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} unit="mm" />
                 <Tooltip
+                  cursor={BAR_CURSOR}
+                  contentStyle={TOOLTIP_STYLE}
+                  labelStyle={TOOLTIP_LABEL_STYLE}
                   formatter={(val: any, name: any) => [`${val} mm`, name === "et0" ? "ET₀ Demand" : "Rainfall"]}
                   labelFormatter={(lbl) => `Day: ${lbl}`}
                 />
-                <Bar dataKey="et0" fill="#22c55e" radius={[3, 3, 0, 0]} name="et0" />
-                <Bar dataKey="rain" fill="#3b82f6" radius={[3, 3, 0, 0]} name="rain" />
+                <Bar dataKey="et0" fill="#5e9c7c" radius={[3, 3, 0, 0]} maxBarSize={14} name="et0" />
+                <Bar dataKey="rain" fill="#60a5fa" radius={[3, 3, 0, 0]} maxBarSize={14} name="rain" />
               </BarChart>
             </ResponsiveContainer>
           </div>
+
+          <div className="weather-legend">
+            <span><span className="weather-legend-dot" style={{ background: "#5e9c7c" }} />ET₀ demand</span>
+            <span><span className="weather-legend-dot" style={{ background: "#60a5fa" }} />Rainfall</span>
+          </div>
         </div>
 
-        {/* Card 2: Multi-Depth Soil Moisture Profile */}
-        <div style={{ background: "#ffffff", padding: "16px", borderRadius: "12px", border: "1px solid #e2e8f0" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "14px" }}>
+        {/* Multi-depth soil moisture profile */}
+        <div className="weather-subpanel">
+          <div className="weather-subpanel-head">
             <div>
-              <span style={{ fontSize: "0.78rem", textTransform: "uppercase", letterSpacing: "0.04em", color: "#64748b", fontWeight: 700 }}>
-                Soil Moisture Profile
-              </span>
-              <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "#0f172a" }}>
-                Multi-Depth Volumetric Water
-              </div>
+              <span className="weather-label">Soil moisture profile</span>
+              <div className="card-title" style={{ marginTop: 2 }}>Volumetric water by depth</div>
             </div>
-            <Layers size={18} color="#3b82f6" />
+            <Layers size={18} color="#2563eb" />
           </div>
 
           <div>
@@ -155,66 +156,52 @@ export const AgriculturalWeatherPanel: React.FC<AgriculturalWeatherProps> = ({ a
             })}
           </div>
 
-          <div style={{ display: "flex", gap: "8px", marginTop: "10px", fontSize: "0.72rem", color: "#64748b", flexWrap: "wrap" }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "3px" }}>
-              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#10b981" }} /> Adequate
-            </span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "3px" }}>
-              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#f59e0b" }} /> Moderate Deficit
-            </span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "3px" }}>
-              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#ef4444" }} /> Below Refill
-            </span>
+          <div className="weather-legend">
+            <span><span className="weather-legend-dot" style={{ background: "#5e9c7c" }} />Adequate</span>
+            <span><span className="weather-legend-dot" style={{ background: "#f59e0b" }} />Moderate deficit</span>
+            <span><span className="weather-legend-dot" style={{ background: "#ef4444" }} />Below refill</span>
           </div>
         </div>
 
-        {/* Card 3: Soil Temperatures & Vapor Pressure Deficit (VPD) */}
-        <div style={{ background: "#ffffff", padding: "16px", borderRadius: "12px", border: "1px solid #e2e8f0" }}>
-          {/* VPD Section */}
-          <div style={{ marginBottom: "16px", paddingBottom: "14px", borderBottom: "1px solid #f1f5f9" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-              <span style={{ fontSize: "0.78rem", textTransform: "uppercase", letterSpacing: "0.04em", color: "#64748b", fontWeight: 700 }}>
-                Vapour Pressure Deficit (VPD)
-              </span>
-              <div
-                className="vpd-badge-container"
-                style={{
-                  background: vpdColors.bg,
-                  color: vpdColors.text,
-                  border: `1px solid ${vpdColors.border}`,
-                }}
-              >
-                <Activity size={13} />
-                {agricultural.vpd_status}
-              </div>
+        {/* VPD + soil temperatures */}
+        <div className="weather-subpanel">
+          <div className="weather-subpanel-head" style={{ marginBottom: 6 }}>
+            <span className="weather-label">Vapour pressure deficit (VPD)</span>
+            <div
+              className="vpd-badge-container"
+              style={{
+                background: vpdColors.bg,
+                color: vpdColors.text,
+                border: `1px solid ${vpdColors.border}`,
+              }}
+            >
+              <Activity size={12} />
+              {agricultural.vpd_status}
             </div>
-
-            <div style={{ fontSize: "1.85rem", fontWeight: 800, color: "#1e293b" }}>
-              {agricultural.current_vpd_kpa} <small style={{ fontSize: "0.9rem", color: "#64748b", fontWeight: 500 }}>kPa</small>
-            </div>
-
-            <p style={{ fontSize: "0.8rem", color: "#475569", marginTop: "4px", lineHeight: 1.4 }}>
-              {agricultural.vpd_explanation}
-            </p>
           </div>
 
-          {/* Soil Temperatures */}
-          <div>
-            <span style={{ fontSize: "0.78rem", textTransform: "uppercase", letterSpacing: "0.04em", color: "#64748b", fontWeight: 700 }}>
-              Soil Temperature Sensors
-            </span>
+          <div className="weather-big-value">
+            {agricultural.current_vpd_kpa} <small className="weather-unit">kPa</small>
+          </div>
 
-            <div className="soil-temp-grid">
-              {agricultural.soil_temperatures.map((st) => (
-                <div key={st.depth_label} className="soil-temp-card">
-                  <Thermometer size={16} color="#eab308" />
-                  <div>
-                    <div style={{ fontSize: "0.72rem", color: "#64748b" }}>{st.depth_label}</div>
-                    <div className="soil-temp-val">{st.temperature_c}°C</div>
-                  </div>
+          <p className="weather-body-text" style={{ marginTop: 4 }}>
+            {agricultural.vpd_explanation}
+          </p>
+
+          <hr className="weather-divider" />
+
+          <span className="weather-label">Soil temperature</span>
+
+          <div className="soil-temp-grid">
+            {agricultural.soil_temperatures.map((st) => (
+              <div key={st.depth_label} className="soil-temp-card">
+                <Thermometer size={15} color="#d97706" />
+                <div>
+                  <div className="soil-temp-label">{st.depth_label}</div>
+                  <div className="soil-temp-val">{st.temperature_c}°C</div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

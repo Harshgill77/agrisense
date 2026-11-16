@@ -72,42 +72,50 @@ class FieldValidationService:
             logger.error(f"Shapely validation error: {str(e)}")
             return cls._invalid_response(geometry, f"Malformed polygon geometry: {str(e)}")
 
-        # 3. Authoritative PostGIS check and calculations
-        # Convert coords to WKT (Well-Known Text) for PostGIS
-        # WKT format: POLYGON((lng1 lat1, lng2 lat2, ...))
-        wkt_coords = ", ".join([f"{pt[0]} {pt[1]}" for pt in outer_ring])
-        wkt_str = f"POLYGON(({wkt_coords}))"
-        
+        # 3. Spatial Calculations (PostGIS if available on PostgreSQL, otherwise Geodesic Shapely)
+        is_postgres = False
         try:
-            # Query PostGIS for spatial validation and geography-based calculations
-            query = text("""
-                SELECT 
-                    ST_IsValid(ST_GeomFromText(:wkt, 4326)) as is_valid,
-                    ST_Area(ST_GeomFromText(:wkt, 4326)::geography) as area_m2,
-                    ST_Perimeter(ST_GeomFromText(:wkt, 4326)::geography) as perimeter_m,
-                    ST_X(ST_Centroid(ST_GeomFromText(:wkt, 4326))) as centroid_lng,
-                    ST_Y(ST_Centroid(ST_GeomFromText(:wkt, 4326))) as centroid_lat
-            """)
-            
-            spatial_data = db.execute(query, {"wkt": wkt_str}).fetchone()
-            
-            if spatial_data and spatial_data.is_valid:
-                area_m2 = float(spatial_data.area_m2)
-                perimeter_m = float(spatial_data.perimeter_m)
-                centroid_lng = float(spatial_data.centroid_lng)
-                centroid_lat = float(spatial_data.centroid_lat)
-            else:
-                raise ValueError("PostGIS returned invalid result")
-        except Exception as e:
-            logger.warning(f"PostGIS spatial query fallback to Shapely: {str(e)}")
-            # Geodesic approximation using Shapely
+            bind = db.get_bind()
+            if bind and bind.dialect.name == "postgresql":
+                is_postgres = True
+        except Exception:
+            pass
+
+        if is_postgres:
+            wkt_coords = ", ".join([f"{pt[0]} {pt[1]}" for pt in outer_ring])
+            wkt_str = f"POLYGON(({wkt_coords}))"
+            try:
+                query = text("""
+                    SELECT 
+                        ST_IsValid(ST_GeomFromText(:wkt, 4326)) as is_valid,
+                        ST_Area(ST_GeomFromText(:wkt, 4326)::geography) as area_m2,
+                        ST_Perimeter(ST_GeomFromText(:wkt, 4326)::geography) as perimeter_m,
+                        ST_X(ST_Centroid(ST_GeomFromText(:wkt, 4326))) as centroid_lng,
+                        ST_Y(ST_Centroid(ST_GeomFromText(:wkt, 4326))) as centroid_lat
+                """)
+                spatial_data = db.execute(query, {"wkt": wkt_str}).fetchone()
+                if spatial_data and spatial_data.is_valid:
+                    area_m2 = float(spatial_data.area_m2)
+                    perimeter_m = float(spatial_data.perimeter_m)
+                    centroid_lng = float(spatial_data.centroid_lng)
+                    centroid_lat = float(spatial_data.centroid_lat)
+                else:
+                    raise ValueError("PostGIS returned invalid result")
+            except Exception as e:
+                logger.warning(f"PostGIS spatial query fallback to Shapely: {str(e)}")
+                centroid = shapely_poly.centroid
+                centroid_lng, centroid_lat = float(centroid.x), float(centroid.y)
+                lat_rad = math.radians(centroid_lat)
+                m_per_deg_lat = 111132.954 - 559.822 * math.cos(2 * lat_rad) + 1.175 * math.cos(4 * lat_rad)
+                m_per_deg_lon = 111412.84 * math.cos(lat_rad) - 93.5 * math.cos(3 * lat_rad)
+                area_m2 = shapely_poly.area * m_per_deg_lat * m_per_deg_lon
+                perimeter_m = shapely_poly.length * ((m_per_deg_lat + m_per_deg_lon) / 2.0)
+        else:
             centroid = shapely_poly.centroid
             centroid_lng, centroid_lat = float(centroid.x), float(centroid.y)
             lat_rad = math.radians(centroid_lat)
             m_per_deg_lat = 111132.954 - 559.822 * math.cos(2 * lat_rad) + 1.175 * math.cos(4 * lat_rad)
             m_per_deg_lon = 111412.84 * math.cos(lat_rad) - 93.5 * math.cos(3 * lat_rad)
-            
-            # Approximate area
             area_m2 = shapely_poly.area * m_per_deg_lat * m_per_deg_lon
             perimeter_m = shapely_poly.length * ((m_per_deg_lat + m_per_deg_lon) / 2.0)
 

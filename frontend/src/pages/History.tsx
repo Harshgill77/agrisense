@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Trash2, Calendar, MapPin, CheckCircle, AlertCircle, ArrowUpRight, Layers, Lock } from "lucide-react";
+import { Trash2, Calendar, MapPin, CheckCircle, AlertCircle, ArrowUpRight, Layers, Lock, Plus } from "lucide-react";
 import ApiService from "../services/api";
 import { useFieldContext } from "../layouts/DashboardLayout";
 import StageNavigation, { canAccessAnalysisStage } from "../components/StageNavigation/StageNavigation";
@@ -127,37 +127,59 @@ const History: React.FC = () => {
 
   return (
     <div className="history-page">
-      <div className="history-card">
-        <span className="history-kicker"><Layers size={14} /> FIELD OPERATIONS</span>
-        <h3 className="history-header">Registered Fields Library</h3>
-        <p className="history-subtitle">
-          Manage your registered fields. Select a field, then use the analysis navigator below to browse area selection, crop classification, and moisture results at any time.
-        </p>
-        <div className="history-overview">
-          <div className="history-overview-item">
-            <span className="history-overview-label">Registered fields</span>
-            <strong>{fields.length}</strong>
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">Field history</h1>
+          <p className="page-subtitle">
+            Your registered fields. Select one to make it active, then open any analysis stage.
+          </p>
+        </div>
+        <button type="button" className="btn" onClick={() => navigate("/area-selection")}>
+          <Plus size={16} />
+          New field
+        </button>
+      </div>
+
+      <div className="stat-grid">
+        <div className="stat-tile">
+          <span className="icon-chip"><MapPin size={18} /></span>
+          <div className="stat-tile-body">
+            <div className="stat-tile-label">Registered fields</div>
+            <div className="stat-tile-value">{isLoading ? "–" : fields.length}</div>
           </div>
-          <div className="history-overview-item">
-            <span className="history-overview-label">Active workspace</span>
-            <strong>{activeFieldId || "None selected"}</strong>
+        </div>
+        <div className="stat-tile">
+          <span className="icon-chip"><CheckCircle size={18} /></span>
+          <div className="stat-tile-body">
+            <div className="stat-tile-label">Active field</div>
+            <div className={`stat-tile-value ${activeFieldId ? "mono" : ""}`}>{activeFieldId || "None"}</div>
           </div>
-          <div className="history-overview-item">
-            <span className="history-overview-label">Analysis access</span>
-            <strong>{activeFieldId ? "Ready" : "Select a field"}</strong>
+        </div>
+        <div className="stat-tile">
+          <span className="icon-chip"><Layers size={18} /></span>
+          <div className="stat-tile-body">
+            <div className="stat-tile-label">Total area</div>
+            <div className="stat-tile-value">
+              {isLoading
+                ? "–"
+                : formatArea(
+                    fields.reduce((sum, f) => sum + (f.area_hectares || 0), 0),
+                    fields.reduce((sum, f) => sum + (f.area_acres || 0), 0),
+                  )}
+            </div>
           </div>
         </div>
       </div>
 
       {error && (
-        <div className="alert-container alert-danger">
-          <AlertCircle size={18} />
+        <div className="alert-container alert-danger" role="alert">
+          <AlertCircle size={16} />
           <span>{error}</span>
         </div>
       )}
 
       {isLoading ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        <div className="page-stack" style={{ gap: 10 }}>
           {[1, 2, 3].map((n) => (
             <div key={n} className="loading-skeleton" />
           ))}
@@ -165,31 +187,32 @@ const History: React.FC = () => {
       ) : fields.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state-icon">
-            <MapPin size={28} />
+            <MapPin size={24} />
           </div>
           <div>
-            <h4 className="empty-state-title">No Fields Registered Yet</h4>
+            <h4 className="empty-state-title">No fields yet</h4>
             <p className="empty-state-text">
-              Draw your agricultural field boundaries on the dashboard and confirm them to register.
+              Draw a field boundary on the map and confirm it. It will show up here for future analysis.
             </p>
           </div>
-          <button onClick={() => navigate("/")} className="confirm-btn" style={{ width: "auto", padding: "10px 20px" }}>
-            Go to Dashboard
+          <button onClick={() => navigate("/area-selection")} className="btn">
+            <Plus size={16} />
+            Add your first field
           </button>
         </div>
       ) : (
-        <div className="history-card" style={{ overflow: "hidden" }}>
-          <div style={{ overflowX: "auto" }}>
-            <table className="history-table" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "14px" }}>
+        <div className="history-card">
+          <div className="table-scroll">
+            <table className="history-table">
               <thead>
-                <tr style={{ backgroundColor: "#f8fafc", borderBottom: "1px solid var(--border-color)", color: "var(--text-muted)", fontWeight: 600 }}>
-                  <th style={{ padding: "16px 20px" }}>Field ID</th>
-                  <th style={{ padding: "16px 20px" }}>Location</th>
-                  <th style={{ padding: "16px 20px" }}>Area</th>
-                  <th style={{ padding: "16px 20px" }}>Perimeter</th>
-                  <th style={{ padding: "16px 20px" }}>Date Registered</th>
-                  <th style={{ padding: "16px 20px" }}>Status</th>
-                  <th style={{ padding: "16px 20px", textAlign: "right" }}>Actions</th>
+                <tr>
+                  <th>Field ID</th>
+                  <th>Location</th>
+                  <th>Area</th>
+                  <th>Perimeter</th>
+                  <th>Registered</th>
+                  <th>Status</th>
+                  <th style={{ textAlign: "right" }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -199,93 +222,57 @@ const History: React.FC = () => {
                     onClick={() => handleSelectField(field)}
                     className={`history-row ${activeFieldId === field.field_id ? "history-row--selected" : ""}`}
                   >
-                    <td style={{ padding: "16px 20px", fontWeight: 700, color: "var(--primary-green)", fontFamily: "monospace" }}>
-                      {field.field_id}
-                    </td>
-
-                    <td style={{ padding: "16px 20px" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                        <MapPin size={16} color="var(--text-muted)" />
+                    <td className="cell-id">{field.field_id}</td>
+                    <td>
+                      <span className="cell-with-icon">
+                        <MapPin size={14} />
                         <span>
                           {field.village ? `${field.village}, ` : ""}
                           {field.district ? `${field.district}, ` : ""}
-                          {field.state || field.country || "Unknown Location"}
+                          {field.state || field.country || "Unknown location"}
                         </span>
-                      </div>
-                    </td>
-
-                    <td style={{ padding: "16px 20px", fontWeight: 600 }}>
-                      {formatArea(field.area_hectares, field.area_acres)}
-                    </td>
-
-                    <td style={{ padding: "16px 20px", color: "var(--text-muted)" }}>
-                      {(field.perimeter_m / 1000).toFixed(2)} km
-                    </td>
-
-                    <td style={{ padding: "16px 20px", color: "var(--text-muted)" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                        <Calendar size={14} />
-                        <span>{formatDate(field.created_at)}</span>
-                      </div>
-                    </td>
-
-                    <td style={{ padding: "16px 20px" }}>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "4px 10px", borderRadius: "20px", backgroundColor: "#ecfdf5", color: "#047857", fontSize: "12px", fontWeight: 600 }}>
-                        <CheckCircle size={12} />
-                        <span>Ready for Analysis</span>
                       </span>
                     </td>
-
-                    <td style={{ padding: "16px 20px", textAlign: "right" }} onClick={(e) => e.stopPropagation()}>
-                      <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
-                        <button
-                          onClick={() => handleViewField(field)}
-                          style={{
-                            padding: "6px",
-                            borderRadius: "6px",
-                            border: "1px solid var(--border-color)",
-                            backgroundColor: "var(--bg-primary)",
-                            color: "var(--text-main)"
-                          }}
-                          title="View on Dashboard Map"
-                          className="action-icon-btn"
-                        >
-                          <ArrowUpRight size={16} />
-                        </button>
+                    <td className="cell-strong">{formatArea(field.area_hectares, field.area_acres)}</td>
+                    <td>{(field.perimeter_m / 1000).toFixed(2)} km</td>
+                    <td>
+                      <span className="cell-with-icon">
+                        <Calendar size={14} />
+                        <span>{formatDate(field.created_at)}</span>
+                      </span>
+                    </td>
+                    <td>
+                      <span className="badge badge--green">
+                        <CheckCircle size={12} />
+                        Ready
+                      </span>
+                    </td>
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <div className="cell-actions">
                         <button
                           onClick={() => handleBrowseAnalysis(field)}
-                          style={{
-                            padding: "6px 10px",
-                            borderRadius: "6px",
-                            border: "1px solid #bbf7d0",
-                            backgroundColor: "#ecfdf5",
-                            color: "#166534",
-                            fontSize: "12px",
-                            fontWeight: 600,
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px",
-                          }}
-                          title="Browse full analysis stages"
-                          className="action-icon-btn"
+                          className="btn btn-secondary btn-sm"
+                          title="Open this field's analysis stages"
                         >
                           <Layers size={14} />
-                          Browse
+                          Open
+                        </button>
+                        <button
+                          onClick={() => handleViewField(field)}
+                          className="btn btn-secondary btn-icon"
+                          title="View on map"
+                          aria-label={`View ${field.field_id} on map`}
+                        >
+                          <ArrowUpRight size={15} />
                         </button>
                         <button
                           onClick={(e) => handleDeleteField(e, field.field_id)}
-                          style={{
-                            padding: "6px",
-                            borderRadius: "6px",
-                            border: "1px solid #fecaca",
-                            backgroundColor: "#fff5f5",
-                            color: "#dc2626"
-                          }}
+                          className="btn btn-danger-ghost btn-icon"
                           disabled={actionLoading === field.field_id}
-                          title="Delete Field"
-                          className="action-icon-btn delete-icon-btn"
+                          title="Delete field"
+                          aria-label={`Delete ${field.field_id}`}
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={15} />
                         </button>
                       </div>
                     </td>
@@ -300,13 +287,13 @@ const History: React.FC = () => {
       {fields.length > 0 && (
         <div className="history-analysis-nav">
           <div className="history-analysis-nav-header">
-            <Layers size={18} color="#166534" />
+            <Layers />
             <div>
-              <h4>Analysis Stage Navigator</h4>
+              <h4>Analysis stages</h4>
               <p>
                 {activeFieldId
-                  ? `Browsing stages for ${activeFieldId}. Use Previous / Next or tap a stage to jump.`
-                  : "Select a field above to unlock stage navigation."}
+                  ? `Browsing ${activeFieldId}. Jump to a stage or step through with Previous / Next.`
+                  : "Select a field in the table to unlock its analysis stages."}
               </p>
             </div>
           </div>

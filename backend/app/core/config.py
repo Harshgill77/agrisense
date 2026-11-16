@@ -3,6 +3,11 @@ from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+
 class Settings(BaseSettings):
     PROJECT_NAME: str = "AgriSense AI Irrigation Advisor"
     API_V1_STR: str = "/api"
@@ -10,7 +15,7 @@ class Settings(BaseSettings):
     JWT_SECRET: str = "supersecretjwtkeyforagrisenseaiadvisor2026!!!"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7
 
-    DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/agrisense"
+    DATABASE_URL: str = f"sqlite:///{BASE_DIR}/agrisense.db"
 
     CORS_ORIGINS: List[str] = [
         "http://localhost:5173",
@@ -29,7 +34,7 @@ class Settings(BaseSettings):
     OPENAI_CONFIDENCE_THRESHOLD: float = 0.5
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=[str(BASE_DIR / ".env"), ".env"],
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="ignore",

@@ -1,0 +1,50 @@
+% Layered system architecture of the implemented AgriSense platform.
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+% \chiprow{y}{x0}{step}{text width}{list}
+\newcommand{\chiprow}[5]{%
+  \foreach \t [count=\i] in {#5} {
+    \node[chip, text width=#4] at ({#2 + (\i-1)*#3}, #1) {\t};
+  }%
+}
+
+% ---------- Layer 1: presentation ----------
+\draw[layer=dsLine, fill=dsFill] (0,0) rectangle (15.8,-1.85);
+\node[layertitle] at (0.25,-0.33) {\textbf{Presentation Layer}\quad{\color{black!60}React 19 $\cdot$ TypeScript $\cdot$ Vite $\cdot$ React Router (protected routes)}};
+\chiprow{-1.18}{1.5}{2.56}{2.2cm}{{Area Selection\\(Leaflet + Geoman)},{Crop Classification\\view},{Moisture Stress\\view},{Weather Intelligence\\(10 panels)},{Field History\\\& Settings},{Recharts plots \&\\GeoJSON overlays}}
+
+% ---------- Layer 2: API ----------
+\draw[layer=stLine, fill=stFill] (0,-2.5) rectangle (15.8,-4.35);
+\node[layertitle] at (0.25,-2.83) {\textbf{API Layer}\quad{\color{black!60}FastAPI $\cdot$ Uvicorn (ASGI) $\cdot$ Pydantic v2 schemas $\cdot$ JWT bearer auth $\cdot$ CORS}};
+\chiprow{-3.68}{1.3}{2.2}{1.85cm}{{/api/auth\\register, login},{/api/fields\\validate, CRUD},{/api/fields\\/verify-ai},{/api/crop\\/classify},{/api/moisture\\/analyze},{/api/weather\\/forecast},{/api/analysis,\\/api/bhoonidhi}}
+
+% ---------- Layer 3: services ----------
+\draw[layer=mlLine, fill=mlFill] (0,-5.0) rectangle (15.8,-7.6);
+\node[layertitle] at (0.25,-5.33) {\textbf{Service Layer}\quad{\color{black!60}domain logic, quality gates, fusion and scoring}};
+\chiprow{-6.12}{1.5}{2.56}{2.2cm}{{Field Validation\\(Shapely + PostGIS)},{Reverse\\Geocoding},{AI Field\\Verification},{Season Service\\(Kharif/Rabi/Zaid)},{Ground-Truth Index\\(STRtree)},{Weather \&\\Irrigation Outlook}}
+\chiprow{-6.92}{1.5}{2.56}{2.2cm}{{Crop Analysis\\\& Signal Fusion},{Feature\\Extraction (36)},{Earth Engine RF\\Classifier},{Growth Stage\\Detection},{Moisture Stress\\Scoring},{Stress Map\\\& Trends}}
+
+% ---------- Layer 4: integration ----------
+\draw[layer=ppLine, fill=ppFill] (0,-8.25) rectangle (15.8,-10.1);
+\node[layertitle] at (0.25,-8.58) {\textbf{Integration Layer}\quad{\color{black!60}asynchronous clients with retry, caching and diagnostics}};
+\chiprow{-9.43}{1.5}{2.56}{2.2cm}{{Earth Engine client\\(retry, batching)},{Bhoonidhi client\\(token refresh)},{Open-Meteo\\client (httpx)},{Nominatim\\geocoder},{ArcGIS World\\Imagery tiles},{OpenAI API\\(vision, JSON)}}
+
+% ---------- Layer 5: storage + external ----------
+\draw[layer=dbLine, fill=dbFill] (0,-10.75) rectangle (7.75,-13.35);
+\node[layertitle] at (0.25,-11.08) {\textbf{Persistence}};
+\chiprow{-11.87}{1.42}{2.4}{2.1cm}{{PostgreSQL 15\\+ PostGIS 3.3},{users $\cdot$ fields $\cdot$\\analysis\_results},{SQLite fallback\\(development)}}
+\chiprow{-12.67}{1.42}{2.4}{2.1cm}{{Reference CSV\\(5,000 polygons)},{In-memory TTL\\caches (10 min)},{Browser analysis\\cache}}
+
+\draw[layer=dsLine, fill=dsFill] (8.05,-10.75) rectangle (15.8,-13.35);
+\node[layertitle] at (8.3,-11.08) {\textbf{External Earth-observation \& Weather Data}};
+\chiprow{-11.87}{9.47}{2.4}{2.1cm}{{Sentinel-2 SR\\Harmonized},{Sentinel-1\\GRD (IW)},{Landsat 8/9\\Collection 2 L2}}
+\chiprow{-12.67}{9.47}{2.4}{2.1cm}{{Google\\Cloud Score+},{Bhoonidhi\\(NRSC / ISRO)},{ECMWF IFS 0.25$^\circ$\\(via Open-Meteo)}}
+
+% ---------- connectors ----------
+\draw[biarr] (7.9,-1.85) -- node[right, lbl]{HTTPS $\cdot$ JSON (REST) $\cdot$ Bearer JWT} (7.9,-2.5);
+\draw[biarr] (7.9,-4.35) -- node[right, lbl]{Python calls $\cdot$ async/await $\cdot$ asyncio.gather} (7.9,-5.0);
+\draw[biarr] (7.9,-7.6) -- node[right, lbl]{typed service interfaces} (7.9,-8.25);
+\draw[biarr] (3.9,-10.1) -- node[right, lbl]{SQLAlchemy 2 $\cdot$ GeoAlchemy2} (3.9,-10.75);
+\draw[biarr] (11.9,-10.1) -- node[right, lbl]{Earth Engine API $\cdot$ HTTPS} (11.9,-10.75);
+
+\end{tikzpicture}

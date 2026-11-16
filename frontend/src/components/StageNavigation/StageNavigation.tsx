@@ -255,7 +255,7 @@ const StageNavigation: React.FC<StageNavigationProps> = ({
                   <span className="stage-nav-step-dot">
                     {status === "completed" ? (
                       <Check
-                        size={16}
+                        size={14}
                         strokeWidth={3}
                       />
                     ) : (
@@ -270,6 +270,7 @@ const StageNavigation: React.FC<StageNavigationProps> = ({
                         />
                       )}
                   </span>
+                  <span className="stage-nav-step-label">{stage.shortLabel}</span>
                 </button>
               );
             })}

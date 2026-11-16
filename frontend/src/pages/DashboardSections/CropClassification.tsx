@@ -82,11 +82,11 @@ const CropClassification: React.FC<CropDataProps> = ({ data }) => {
       {/* Title */}
       <div className="dashboard-section-header">
         <h2 className="dashboard-section-title">
-          <Sprout color="#66ff00" size={36} />
-          <span>AI Crop Classification & Growth Stage</span>
+          <Sprout size={36} />
+          <span>Crop classification</span>
         </h2>
         <p className="dashboard-section-subtitle">
-          Satellite-driven land cover analytics and phenology signatures.
+          Detected crop, growth stage and vegetation signals from the last 120 days of satellite imagery.
         </p>
       </div>
 
@@ -139,14 +139,14 @@ const CropClassification: React.FC<CropDataProps> = ({ data }) => {
 
             <div className="growth-stage-info">
               <div className="growth-stage-item">
-                <span className="growth-stage-item-label">Sowing Date:</span>
+                <span className="growth-stage-item-label">Sowing date</span>
                 <div className="growth-stage-item-value">
                   <Calendar size={14} color="var(--primary-green)" />
                   <span>{data.sowing_date || "—"}</span>
                 </div>
               </div>
               <div className="growth-stage-item">
-                <span className="growth-stage-item-label">Age (DSS):</span>
+                <span className="growth-stage-item-label">Days since sowing</span>
                 <div className="growth-stage-item-value">
                   <Database size={14} color="var(--primary-green)" />
                   <span>{data.days_since_sowing != null ? `${data.days_since_sowing} days` : "—"}</span>
@@ -163,21 +163,27 @@ const CropClassification: React.FC<CropDataProps> = ({ data }) => {
         
         {/* NDVI Time Series Chart */}
         <div className="chart-container">
-          <h3 className="chart-title">Interactive NDVI Time Series</h3>
+          <div>
+            <h3 className="chart-title">NDVI over time</h3>
+            <p className="chart-subtitle">Vegetation greenness for each clear Sentinel-2 pass</p>
+          </div>
           <div className="chart-wrapper">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data.time_series}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="date" fontSize={11} tickLine={false} />
-                <YAxis domain={[0, 1.0]} fontSize={11} tickLine={false} />
-                <Tooltip />
+                <CartesianGrid stroke="#e3e9e2" vertical={false} />
+                <XAxis dataKey="date" fontSize={11} tickLine={false} axisLine={{ stroke: "#e3e9e2" }} tick={{ fill: "#74857b" }} />
+                <YAxis domain={[0, 1.0]} fontSize={11} tickLine={false} axisLine={false} tick={{ fill: "#74857b" }} width={32} />
+                <Tooltip
+                  contentStyle={{ borderRadius: 8, border: "1px solid #e3e9e2", boxShadow: "0 6px 16px -6px rgba(17,35,26,.12)", fontSize: 12 }}
+                  labelStyle={{ color: "#43564b", fontWeight: 600 }}
+                />
                 <Line
                   type="monotone"
                   dataKey="NDVI"
-                  stroke="var(--primary-green)"
-                  strokeWidth={3}
-                  activeDot={{ r: 6 }}
-                  dot={{ r: 3 }}
+                  stroke="#235347"
+                  strokeWidth={2}
+                  activeDot={{ r: 5, strokeWidth: 0 }}
+                  dot={{ r: 2.5, strokeWidth: 0, fill: "#235347" }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -185,7 +191,7 @@ const CropClassification: React.FC<CropDataProps> = ({ data }) => {
         </div>
 
         {/* Spectral Index cards */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+        <div className="spectral-indices-grid">
           
           <div className="spectral-index-card">
             <span className="spectral-index-label">NDVI</span>
@@ -216,7 +222,7 @@ const CropClassification: React.FC<CropDataProps> = ({ data }) => {
           </div>
 
           <div className="spectral-index-card spectral-full-width">
-            <span className="spectral-index-label">Data Quality</span>
+            <span className="spectral-index-label">Data quality</span>
             <span className={`spectral-index-value ${data.data_quality === "Good" ? "data-quality-good" : "data-quality-warning"}`}>
               {data.data_quality} ({data.time_series?.length} Observations)
             </span>
@@ -228,7 +234,7 @@ const CropClassification: React.FC<CropDataProps> = ({ data }) => {
 
       {/* Other Field Insights */}
       <div className="biophysical-estimations">
-        <h3 className="biophysical-title">Derived Biophysical Estimations</h3>
+        <h3 className="biophysical-title">Derived estimates <span>from NDVI</span></h3>
         <div className="biophysical-grid">
           
           <div className="biophysical-item">

@@ -1,0 +1,118 @@
+% Technical flow of the implemented AgriSense pipeline (as built).
+\begin{tikzpicture}[x=1cm,y=1cm,
+  every node/.append style={font=\sffamily\fontsize{7.8}{9.4}\selectfont},
+  arr/.append style={rounded corners=3pt, line width=0.65pt},
+  dbcyl/.style={cylinder, shape border rotate=90, aspect=0.11, draw=dbLine, line width=0.7pt,
+                cylinder uses custom fill, cylinder body fill=dbFill, cylinder end fill=dbFill!70!dbLine,
+                align=center, inner sep=3pt, drop shadow={opacity=0.14, shadow xshift=0.7pt, shadow yshift=-0.7pt}},
+  sensor/.style={ds, text width=2.15cm, minimum height=1.25cm},
+  dbglyph/.pic={
+    \draw[dbLine, line width=0.6pt, fill=white] (-0.19,0.17) -- (-0.19,-0.17) arc[start angle=180, end angle=360, x radius=0.19, y radius=0.065] -- (0.19,0.17);
+    \draw[dbLine, line width=0.5pt] (-0.19,0.0) arc[start angle=180, end angle=360, x radius=0.19, y radius=0.065];
+    \draw[dbLine, line width=0.6pt, fill=dbFill!55!dbLine] (0,0.17) ellipse[x radius=0.19, y radius=0.065];
+  },
+  lanehead/.style={font=\sffamily\bfseries\fontsize{6.8}{8}\selectfont, text=wxLine!70!black},
+]
+\def\ndx#1#2{\textbf{#1}\\[1pt]{\fontsize{6.8}{8.2}\selectfont\color{black!68}#2}}
+\def\ndxw#1#2{\textbf{#1}\\[1pt]{\fontsize{6.8}{8.2}\selectfont\color{white!82!black}#2}}
+
+% ---------------- stage bands ----------------
+\fill[bandA, rounded corners=5pt] (0,0.75) rectangle (16.0,-5.75);
+\fill[bandB, rounded corners=5pt] (0,-5.9) rectangle (16.0,-11.15);
+\fill[bandA, rounded corners=5pt] (0,-11.3) rectangle (16.0,-16.15);
+\fill[bandB, rounded corners=5pt] (0,-16.3) rectangle (16.0,-20.95);
+\foreach \t/\b/\c/\l in {0.75/-5.75/dbLine/Stage 1 $\cdot$ Field definition, -5.9/-11.15/dsLine/Acquisition \& pre-processing, -11.3/-16.15/mlLine/Stages 2 and 3 $\cdot$ Modelling, -16.3/-20.95/mintLine/Storage \& delivery} {
+  \fill[\c, rounded corners=5pt] (0,\t) rectangle (0.45,\b);
+  \fill[\c] (0.22,\t) rectangle (0.45,\b);
+  \node[rotate=90, font=\sffamily\bfseries\fontsize{7}{8.4}\selectfont, text=white] at (0.225,{(\t+\b)/2}) {\l};
+}
+
+% weather lane
+\fill[wxFill!55, rounded corners=5pt] (11.6,-5.98) rectangle (15.92,-15.0);
+\draw[wxLine!60, dashed, rounded corners=5pt, line width=0.5pt] (11.6,-5.98) rectangle (15.92,-15.0);
+\node[lanehead, anchor=north east, align=right] at (15.85,-6.06) {WEATHER\\BRANCH};
+
+% ---------------- Stage 1 ----------------
+\node[ds, text width=8.2cm] (in) at (8.3,0) {\ndx{Field Boundary Input}{polygon drawn on the satellite map $\cdot$ device GPS $\cdot$ place search}};
+\node[pp, text width=11.2cm] (val) at (8.3,-1.45) {\ndx{Geometry Validation}{closed ring, valid coordinates, no self-intersection\\PostGIS area, perimeter and centroid $\cdot$ field size 0.01--1000 ha}};
+\node[pp, text width=4.9cm, minimum height=1.0cm] (geo) at (5.25,-2.95) {\ndx{Reverse Geocoding}{village, district, state, postal code}};
+\node[ml, text width=4.9cm, minimum height=1.0cm] (ai) at (11.35,-2.95) {\ndx{AI Land-use Check (optional)}{image checked by a vision model}};
+\node[db, text width=10.4cm, minimum height=1.05cm] (reg) at (8.3,-4.45) {\ndx{Field Registry -- PostgreSQL + PostGIS}{FLD-YYYY-NNNNNN $\cdot$ polygon and centroid (EPSG:4326) $\cdot$ area and location}};
+\pic at ([xshift=0.5cm]reg.west) {dbglyph};
+
+\draw[arr] (in) -- (val);
+\draw[arr] (val.south -| geo) -- (geo);
+\draw[arr] (val.south -| ai) -- (ai);
+\draw[arr] (geo) -- (geo |- reg.north);
+\draw[arr] (ai) -- (ai |- reg.north);
+
+% ---------------- Acquisition ----------------
+\node[pp, text width=10.1cm] (win) at (5.95,-6.8) {\ndx{Analysis Window}{ISO dates $\cdot$ default: last 120 days $\cdot$ maximum 366 days $\cdot$ no future dates}};
+
+\node[sensor] (s2) at (1.98,-8.4)  {\ndx{Sentinel-2 SR}{10 m, cloud-free\\7 spectral indices}};
+\node[sensor] (s1) at (4.64,-8.4)  {\ndx{Sentinel-1 GRD}{VV and VH, 10 m\\VV/VH ratio}};
+\node[sensor] (ls) at (7.30,-8.4)  {\ndx{Landsat 8 / 9}{30 m, cloud-free\\surface temperature}};
+\node[sensor] (bh) at (9.96,-8.4)  {\ndx{Bhoonidhi}{ISRO / NRSC SAR\\product catalogue}};
+
+\node[pp, text width=10.1cm] (qg) at (5.95,-10.2) {\ndx{Quality Gates \& Sensor Diagnostics}{cloud \% over the field for every scene $\cdot$ accepted and rejected scenes with reasons\\minimum-observation checks $\cdot$ retry with back-off}};
+
+\node[wx, text width=3.7cm] (wxa) at (13.76,-7.35) {\ndx{Weather Forecast}{Open-Meteo $\cdot$ ECMWF IFS 0.25$^\circ$\\10 days, hourly and daily}};
+\node[wx, text width=3.7cm] (wxv) at (13.76,-9.2) {\ndx{Forecast Variables}{rain, rain probability, ET$_0$\\VPD, soil moisture (5 depths)}};
+
+\draw[arr] (reg.south -| win) -- node[right, lbl]{field polygon} (win.north);
+\draw[arr] (reg.east) -| node[pos=0.75, right, lbl]{field centroid} (wxa.north);
+\foreach \n in {s2,s1,ls,bh} {
+  \draw[arr] (win.south -| \n) -- (\n.north);
+  \draw[arr] (\n.south) -- (\n |- qg.north);
+}
+\draw[arr] (wxa) -- (wxv);
+
+% ---------------- Modelling ----------------
+\node[ft, text width=10.1cm] (fe) at (5.95,-12.05) {\ndx{Temporal Feature Extraction}{36 features: NDVI, EVI, NDMI and NDWI statistics, slope and peak date\\SAR mean, spread, slope and VV/VH ratio}};
+\node[ml, text width=4.1cm, minimum height=1.3cm] (crop) at (3.3,-13.6) {\ndx{Stage 2 $\cdot$ Crop Classification}{phenology rules, Earth Engine RF,\\ground truth, location prior\\$\rightarrow$ weighted vote}};
+\node[st, text width=4.1cm, minimum height=1.3cm] (stress) at (8.6,-13.6) {\ndx{Stage 3 $\cdot$ Moisture Stress}{NDMI, VCI, NDWI, SAR, LST\\$\rightarrow$ 0--100 score, 5 classes}};
+\node[ml, text width=4.1cm, minimum height=1.0cm] (gs) at (3.3,-15.2) {\ndx{Growth Stage \& Sowing Date}{sowing date from NDVI minimum\\crop-specific stage rules}};
+\node[st, text width=4.1cm, minimum height=1.0cm] (smap) at (8.6,-15.2) {\ndx{Stress Map \& Trend}{10 m pixel stress map\\stress for every clear date}};
+
+\node[wx, text width=3.7cm] (wb) at (13.76,-12.05) {\ndx{Water Balance}{48 / 72 h ET$_0$ minus rain\\VPD and agronomic alerts}};
+\node[dk, text width=3.7cm] (out) at (13.76,-13.95) {\ndxw{Irrigation Outlook}{four risk levels\\rain gate postpones irrigation}};
+
+\draw[arr] (qg) -- (fe);
+\draw[arr] (fe.south -| crop) -- (crop.north);
+\draw[arr] (fe.south -| stress) -- (stress.north);
+\draw[arr] (crop.east) -- node[above, lbl, align=center]{crop +\\stage} (stress.west);
+\draw[arr] (crop) -- (gs);
+\draw[arr] (stress) -- (smap);
+\draw[arr] (wxv) -- (wb);
+\draw[arr] (wb) -- (out);
+
+% ---------------- Delivery ----------------
+\node[db, text width=9.6cm, minimum height=1.05cm] (store) at (5.95,-17.35) {\ndx{Result Store -- PostGIS}{results per field and date window $\cdot$ model version $\cdot$ data quality}};
+\pic at ([xshift=0.5cm]store.west) {dbglyph};
+\node[plan, text width=3.7cm] (adv) at (13.76,-17.35) {\ndx{Advisory Engine (in progress)}{K$_c$-based ET$_c$ $\cdot$ 8-day deficit\\Irrigate / Hold / Surplus}};
+\node[mint, text width=13.4cm, minimum height=1.25cm] (dash) at (8.0,-19.65) {\ndx{AgriSense Dashboard (React)}{crop map and confidence $\cdot$ growth stage $\cdot$ NDVI time series $\cdot$ stress map, indicators and trend\\weather, alerts and irrigation outlook $\cdot$ field history}};
+
+\draw[arr] (gs.south) -- (gs |- store.north);
+\draw[arr] (smap.south) -- (smap |- store.north);
+\draw[arr, dashed] (smap.east) -- ++(0.4,0) |- (adv.west);
+\draw[arr, dashed] (out) -- (adv);
+\draw[arr] (out.east) -- ++(0.12,0) |- (dash.east);
+\draw[arr] (store.south) -- (store.south |- dash.north);
+\draw[arr, dashed] (adv.south) -- (adv.south |- dash.north);
+
+% ---------------- step badges (processing order) ----------------
+\foreach \n/\k in {in/1, val/2, geo/3, ai/3, reg/4, win/5, s2/6, s1/6, ls/6, bh/6, qg/7, fe/8, crop/9, stress/10, gs/11, smap/11, store/12, dash/13, wxa/W1, wxv/W2, wb/W3, out/W4} {
+  \node[badge] at (\n.north west) {\k};
+}
+
+
+% ---------------- legend ----------------
+\begin{scope}[shift={(0.9,-21.45)}]
+  \draw[arr] (0,0) -- (0.8,0); \node[anchor=west, lbl] at (0.85,0) {implemented flow};
+  \draw[arr, dashed] (3.4,0) -- (4.2,0); \node[anchor=west, lbl] at (4.25,0) {in progress};
+  \pic at (6.55,0) {dbglyph};
+  \node[anchor=west, lbl] at (6.85,0) {database};
+  \node[badge] at (8.55,0) {1}; \node[anchor=west, lbl] at (8.75,0) {processing order (W = weather branch)};
+\end{scope}
+
+\end{tikzpicture}

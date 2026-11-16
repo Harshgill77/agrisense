@@ -1,14 +1,22 @@
 from geoalchemy2.shape import to_shape
 from geoalchemy2.elements import WKBElement
 from shapely.geometry import box, mapping, shape, Point
+from shapely import wkt
 from typing import Dict, Any
 
-def wkb_to_geojson(wkb_element: WKBElement) -> Dict[str, Any]:
+def wkb_to_geojson(wkb_element) -> Dict[str, Any]:
     """
-    Converts a GeoAlchemy WKBElement into a GeoJSON geometry dictionary.
+    Converts a GeoAlchemy WKBElement or WKT string into a GeoJSON geometry dictionary.
     """
     if wkb_element is None:
         return {}
+    if isinstance(wkb_element, dict):
+        return wkb_element
+    if isinstance(wkb_element, str):
+        try:
+            return mapping(wkt.loads(wkb_element))
+        except Exception:
+            return {}
     shapely_geom = to_shape(wkb_element)
     return mapping(shapely_geom)
 

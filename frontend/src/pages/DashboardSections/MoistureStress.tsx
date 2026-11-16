@@ -79,11 +79,11 @@ const MoistureStress: React.FC<MoistureDataProps> = ({ data }) => {
       {/* Title */}
       <div className="dashboard-section-header">
         <h2 className="dashboard-section-title">
-          <Droplet color="#66ff00" size={36} />
-          <span>Crop Moisture Stress Detection</span>
+          <Droplet size={36} />
+          <span>Moisture stress</span>
         </h2>
         <p className="dashboard-section-subtitle">
-          Multi-spectral moisture conditions proxy, thermal anomalies and SAR water proxies.
+          A 0–100 stress score combining canopy moisture, vegetation condition, radar and surface temperature.
         </p>
       </div>
 
@@ -92,15 +92,19 @@ const MoistureStress: React.FC<MoistureDataProps> = ({ data }) => {
         {/* Card 1: Stress Score Dial */}
         <div className="info-card info-card-large">
           <div className="stress-header-shell">
-            <span className="stress-condition-label">Current Stress Condition</span>
+            <span className="stress-condition-label">Current condition</span>
           </div>
 
           <div className="stress-dial-container">
-            <div className="stress-dial" style={{ color: getStressColor(data.stress_level) }}>
-              <div className="stress-dial-border" style={{
-                borderColor: getStressColor(data.stress_level)
-              }} />
-              {data.stress_score.toFixed(0)}
+            <div
+              className="stress-dial"
+              style={{
+                ['--progress' as any]: Math.max(0, Math.min(100, data.stress_score)),
+                ['--ring-color' as any]: getStressColor(data.stress_level),
+              }}
+            >
+              <span className="stress-dial-value">{data.stress_score.toFixed(0)}</span>
+              <span className="stress-dial-scale">/ 100</span>
             </div>
 
             <div className="stress-condition-text">
@@ -108,7 +112,7 @@ const MoistureStress: React.FC<MoistureDataProps> = ({ data }) => {
                 {data.stress_level}
               </h3>
               <p className="stress-dial-description">
-                Index-weighted stress score (0-100 scale). Values above 60 indicate dry stress anomalies.
+                Weighted stress score. Above 60 means the crop is likely short of water.
               </p>
             </div>
           </div>
@@ -125,31 +129,31 @@ const MoistureStress: React.FC<MoistureDataProps> = ({ data }) => {
 
         {/* Card 2: Stress Indicators */}
         <div className="info-card info-card-large">
-          <h4 style={{ fontSize: "13px", fontWeight: 700 }}>Stress Proxy Indicators</h4>
+          <h4 className="card-label">Indicators</h4>
           
           <div className="stress-indicators-grid">
             <div className="stress-indicator-row">
-              <span className="stress-indicator-label">VCI:</span>
+              <span className="stress-indicator-label">VCI</span>
               <strong className={`stress-indicator-value ${data.indicators?.vci > 50 ? 'stress-indicator-value-good' : 'stress-indicator-value-high'}`}>{(data.indicators?.vci || 0).toFixed(0)}%</strong>
             </div>
             
             <div className="stress-indicator-row">
-              <span className="stress-indicator-label">LST:</span>
+              <span className="stress-indicator-label">LST</span>
               <strong className="stress-indicator-value">{data.indicators?.lst ? `${data.indicators.lst.toFixed(1)}°C` : "Not available"}</strong>
             </div>
 
             <div className="stress-indicator-row">
-              <span className="stress-indicator-label">NDMI:</span>
+              <span className="stress-indicator-label">NDMI</span>
               <strong className={`stress-indicator-value ${data.indicators?.ndmi > 0.15 ? 'stress-indicator-value-good' : 'stress-indicator-value-warning'}`}>{(data.indicators?.ndmi || 0).toFixed(3)}</strong>
             </div>
 
             <div className="stress-indicator-row">
-              <span className="stress-indicator-label">SAR VV:</span>
+              <span className="stress-indicator-label">SAR VV</span>
               <strong className="stress-indicator-value">{(data.indicators?.sar_vv || 0).toFixed(1)} dB</strong>
             </div>
 
             <div className="stress-indicator-row" style={{ gridColumn: "span 2" }}>
-              <span className="stress-indicator-label">SAR VH:</span>
+              <span className="stress-indicator-label">SAR VH</span>
               <strong className="stress-indicator-value">{(data.indicators?.sar_vh || 0).toFixed(1)} dB</strong>
             </div>
           </div>
@@ -157,7 +161,7 @@ const MoistureStress: React.FC<MoistureDataProps> = ({ data }) => {
 
         {/* Card 3: Moisture Map Legend */}
         <div className="info-card info-card-large">
-          <h4 style={{ fontSize: "13px", fontWeight: 700 }}>Stress Map Legend</h4>
+          <h4 className="card-label">Map legend</h4>
           
           <div className="legend-container">
             {legendItems.map((item, i) => (
@@ -176,22 +180,28 @@ const MoistureStress: React.FC<MoistureDataProps> = ({ data }) => {
         
         {/* Stress Trend chart */}
         <div className="chart-container">
-          <h3 className="chart-title">Relative Moisture Condition (Historical Trend)</h3>
+          <div>
+            <h3 className="chart-title">Stress score over time</h3>
+            <p className="chart-subtitle">Higher means drier canopy and soil</p>
+          </div>
           
           <div className="chart-wrapper">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data.stress_time_series}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="date" fontSize={11} tickLine={false} />
-                <YAxis domain={[0, 100]} fontSize={11} tickLine={false} />
-                <Tooltip />
+                <CartesianGrid stroke="#e3e9e2" vertical={false} />
+                <XAxis dataKey="date" fontSize={11} tickLine={false} axisLine={{ stroke: "#e3e9e2" }} tick={{ fill: "#74857b" }} />
+                <YAxis domain={[0, 100]} fontSize={11} tickLine={false} axisLine={false} tick={{ fill: "#74857b" }} width={32} />
+                <Tooltip
+                  contentStyle={{ borderRadius: 8, border: "1px solid #e3e9e2", boxShadow: "0 6px 16px -6px rgba(17,35,26,.12)", fontSize: 12 }}
+                  labelStyle={{ color: "#43564b", fontWeight: 600 }}
+                />
                 <Line
                   type="monotone"
                   dataKey="stress_score"
-                  stroke="#3b82f6"
-                  strokeWidth={3}
-                  activeDot={{ r: 6 }}
-                  dot={{ r: 3 }}
+                  stroke="#0e7490"
+                  strokeWidth={2}
+                  activeDot={{ r: 5, strokeWidth: 0 }}
+                  dot={{ r: 2.5, strokeWidth: 0, fill: "#0e7490" }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -200,7 +210,7 @@ const MoistureStress: React.FC<MoistureDataProps> = ({ data }) => {
 
         {/* Stress by Growth Stage table */}
         <div className="info-card info-card-large">
-          <h3 className="chart-title">Stress by Growth Stage</h3>
+          <h3 className="chart-title">Stress by growth stage</h3>
           
           <div className="growth-stage-stress-table">
             {stagesStress.map((item, i) => (
@@ -216,7 +226,7 @@ const MoistureStress: React.FC<MoistureDataProps> = ({ data }) => {
 
       {/* Moisture Summary Card */}
       <div className="moisture-summary">
-        <h3 className="moisture-summary-title">Moisture Context Summary</h3>
+        <h3 className="moisture-summary-title">Moisture summary</h3>
         
         <div className="moisture-summary-grid">
           

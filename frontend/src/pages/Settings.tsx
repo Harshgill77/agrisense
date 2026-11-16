@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { User, Shield, CheckCircle, AlertCircle, LogOut } from "lucide-react";
+import { CheckCircle, AlertCircle, LogOut } from "lucide-react";
 import ApiService from "../services/api";
 import { useFieldContext } from "../layouts/DashboardLayout";
 import { useNavigate } from "react-router-dom";
@@ -57,174 +57,157 @@ const Settings: React.FC = () => {
 
   const handleLogout = () => {
     ApiService.logout();
-    navigate("/login");
+    navigate("/");
   };
 
   return (
     <div className="settings-page">
-      <div className="settings-page-intro">
+      <div className="page-head">
         <div>
-          <span className="settings-kicker">WORKSPACE CONTROL CENTER</span>
-          <h1>Settings & preferences</h1>
-          <p>Shape how AgriSense presents field intelligence, account details, and secure access.</p>
+          <h1 className="page-title">Settings</h1>
+          <p className="page-subtitle">Manage your profile, display preferences and account security.</p>
         </div>
-        <div className="settings-status-chip"><CheckCircle size={15} /> Account protected</div>
       </div>
 
-      <section className="settings-section settings-section--profile">
-        <div className="settings-header">
-          <div className="settings-badge settings-badge--green">
-            <User size={22} />
-          </div>
-          <div>
-            <h3 style={{ fontSize: "16px", fontWeight: 700 }}>Profile Information</h3>
-            <p style={{ fontSize: "12px", color: "var(--text-muted)" }}>Your account identity details</p>
-          </div>
+      <section className="settings-section">
+        <div className="settings-section-intro">
+          <h3>Profile</h3>
+          <p>Your account identity.</p>
         </div>
-
-        {profile ? (
-          <div className="profile-grid">
-            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-              <span style={{ fontSize: "12px", color: "var(--text-muted)", fontWeight: 600 }}>Full Name</span>
-              <div className="info-box">{profile.name}</div>
+        <div className="settings-section-body">
+          {profile ? (
+            <div className="profile-grid">
+              <div className="field-group">
+                <span className="field-label">Full name</span>
+                <div className="info-box">{profile.name}</div>
+              </div>
+              <div className="field-group">
+                <span className="field-label">Email</span>
+                <div className="info-box">{profile.email}</div>
+              </div>
             </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-              <span style={{ fontSize: "12px", color: "var(--text-muted)", fontWeight: 600 }}>Email Address</span>
-              <div className="info-box">{profile.email}</div>
+          ) : (
+            <div className="profile-grid">
+              <div className="loading-skeleton" style={{ height: 62 }} />
+              <div className="loading-skeleton" style={{ height: 62 }} />
             </div>
-          </div>
-        ) : (
-          <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>Loading profile information...</p>
-        )}
-      </section>
-
-      <section className="settings-section settings-section--preferences">
-        <h3 style={{ fontSize: "16px", fontWeight: 700, marginBottom: "4px" }}>Regional Preferences</h3>
-        <p style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "20px" }}>
-          Configure metric definitions for calculations
-        </p>
-
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div>
-            <span style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-main)" }}>Area Units</span>
-            <p style={{ fontSize: "12px", color: "var(--text-muted)" }}>Preferred unit displayed for fields area</p>
-          </div>
-
-          <div className="unit-toggle">
-            <button
-              onClick={() => setAreaUnit("hectares")}
-              className={`unit-btn ${areaUnit === "hectares" ? "active" : ""}`}
-            >
-              Hectares (ha)
-            </button>
-            <button
-              onClick={() => setAreaUnit("acres")}
-              className={`unit-btn ${areaUnit === "acres" ? "active" : ""}`}
-            >
-              Acres (ac)
-            </button>
-          </div>
+          )}
         </div>
       </section>
 
-      <section className="settings-section settings-section--security">
-        <div className="settings-header">
-          <div className="settings-badge settings-badge--red">
-            <Shield size={22} />
-          </div>
-          <div>
-            <h3 style={{ fontSize: "16px", fontWeight: 700 }}>Security Settings</h3>
-            <p style={{ fontSize: "12px", color: "var(--text-muted)" }}>Update your security credentials</p>
+      <section className="settings-section">
+        <div className="settings-section-intro">
+          <h3>Preferences</h3>
+          <p>How measurements are shown across AgriSense.</p>
+        </div>
+        <div className="settings-section-body">
+          <div className="settings-row">
+            <div className="settings-row-label">
+              <strong>Area unit</strong>
+              <span>Used for field size everywhere in the app.</span>
+            </div>
+            <div className="unit-toggle" role="group" aria-label="Area unit">
+              <button
+                type="button"
+                onClick={() => setAreaUnit("hectares")}
+                className={`unit-btn ${areaUnit === "hectares" ? "active" : ""}`}
+                aria-pressed={areaUnit === "hectares"}
+              >
+                Hectares
+              </button>
+              <button
+                type="button"
+                onClick={() => setAreaUnit("acres")}
+                className={`unit-btn ${areaUnit === "acres" ? "active" : ""}`}
+                aria-pressed={areaUnit === "acres"}
+              >
+                Acres
+              </button>
+            </div>
           </div>
         </div>
+      </section>
 
-        {pwdError && (
-          <div className="alert-container alert-danger">
-            <AlertCircle size={18} style={{ flexShrink: 0 }} />
-            <span>{pwdError}</span>
-          </div>
-        )}
+      <section className="settings-section">
+        <div className="settings-section-intro">
+          <h3>Password</h3>
+          <p>Use at least 6 characters. You'll stay signed in on this device.</p>
+        </div>
+        <div className="settings-section-body">
+          {pwdError && (
+            <div className="alert-container alert-danger" role="alert">
+              <AlertCircle size={16} />
+              <span>{pwdError}</span>
+            </div>
+          )}
 
-        {pwdSuccess && (
-          <div className="alert-container alert-success">
-            <CheckCircle size={18} style={{ flexShrink: 0 }} />
-            <span>{pwdSuccess}</span>
-          </div>
-        )}
+          {pwdSuccess && (
+            <div className="alert-container alert-success" role="status">
+              <CheckCircle size={16} />
+              <span>{pwdSuccess}</span>
+            </div>
+          )}
 
-        <form className="settings-password-form" onSubmit={handlePasswordChange} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-          <div className="profile-grid">
-            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-              <label style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-main)" }}>Old Password</label>
+          <form className="settings-section-body" onSubmit={handlePasswordChange}>
+            <div className="field-group">
+              <label className="field-label" htmlFor="pwd-current">Current password</label>
               <input
+                id="pwd-current"
                 type="password"
-                placeholder="••••••••"
+                autoComplete="current-password"
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
                 required
                 disabled={isLoading}
               />
             </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-              <label style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-main)" }}>New Password</label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                required
-                disabled={isLoading}
-              />
+            <div className="profile-grid">
+              <div className="field-group">
+                <label className="field-label" htmlFor="pwd-new">New password</label>
+                <input
+                  id="pwd-new"
+                  type="password"
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                  disabled={isLoading}
+                />
+              </div>
+              <div className="field-group">
+                <label className="field-label" htmlFor="pwd-confirm">Confirm new password</label>
+                <input
+                  id="pwd-confirm"
+                  type="password"
+                  autoComplete="new-password"
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  required
+                  disabled={isLoading}
+                />
+              </div>
             </div>
-          </div>
-
-          <div className="profile-grid">
-            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-              <label style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-main)" }}>Confirm New Password</label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={confirmNewPassword}
-                onChange={(e) => setConfirmNewPassword(e.target.value)}
-                required
-                disabled={isLoading}
-              />
+            <div>
+              <button type="submit" className="btn" disabled={isLoading}>
+                {isLoading ? "Updating…" : "Update password"}
+              </button>
             </div>
-          </div>
-
-          <button
-            type="submit"
-            style={{
-              padding: "12px 18px",
-              backgroundColor: "var(--primary-green)",
-              color: "white",
-              borderRadius: "var(--border-radius-sm)",
-              fontWeight: 600,
-              alignSelf: "flex-start"
-            }}
-            disabled={isLoading}
-          >
-            {isLoading ? "Updating..." : "Update Password"}
-          </button>
-        </form>
+          </form>
+        </div>
       </section>
 
-      <section className="settings-section settings-section--session">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "20px" }}>
+      <section className="settings-section settings-section--danger">
+        <div className="settings-section-intro">
+          <h3>Session</h3>
+          <p>Sign out of AgriSense on this browser.</p>
+        </div>
+        <div className="settings-section-body" style={{ justifyContent: "center" }}>
           <div>
-            <h3 style={{ fontSize: "16px", fontWeight: 700 }}>Session Logout</h3>
-            <p style={{ fontSize: "12px", color: "var(--text-muted)" }}>Sign out of your active browser session</p>
+            <button type="button" onClick={handleLogout} className="btn btn-danger-ghost">
+              <LogOut size={16} />
+              Log out
+            </button>
           </div>
-
-          <button
-            onClick={handleLogout}
-            className="logout-action-btn"
-          >
-            <LogOut size={16} />
-            <span>Logout Session</span>
-          </button>
         </div>
       </section>
     </div>

@@ -20,9 +20,10 @@ logger = logging.getLogger("agrisense.main")
 
 def init_db() -> None:
     try:
-        with engine.connect() as conn:
-            conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis;"))
-            conn.commit()
+        if engine.url.drivername.startswith("postgresql"):
+            with engine.connect() as conn:
+                conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis;"))
+                conn.commit()
         Base.metadata.create_all(bind=engine)
         logger.info("Database tables initialized successfully.")
     except Exception as exc:  # noqa: BLE001

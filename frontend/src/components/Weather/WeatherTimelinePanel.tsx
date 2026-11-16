@@ -31,8 +31,8 @@ export const WeatherTimelinePanel: React.FC<WeatherTimelinePanelProps> = ({ time
             <Clock size={18} />
           </div>
           <div>
-            <h3 className="weather-card-title">Day Progression</h3>
-            <span className="weather-card-subtitle">Diurnal cycle forecast overview</span>
+            <h3 className="weather-card-title">Through the day</h3>
+            <span className="weather-card-subtitle">Morning to night outlook</span>
           </div>
         </div>
       </div>
@@ -51,17 +51,14 @@ export const WeatherTimelinePanel: React.FC<WeatherTimelinePanelProps> = ({ time
 
             <span className="timeline-period-temp">{item.temperature}°C</span>
 
-            <span style={{ fontSize: "0.75rem", color: "#475569", fontWeight: 600 }}>
-              {item.condition.label}
-            </span>
+            <span className="timeline-period-condition">{item.condition.label}</span>
 
             <div className="timeline-period-meta">
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "2px", color: item.precipitation_probability > 30 ? "#2563eb" : "#64748b" }}>
+              <span className={`inline-meta ${item.precipitation_probability > 30 ? "inline-meta--rain" : ""}`}>
                 <Droplets size={12} />
                 {item.precipitation_probability}%
               </span>
-              <span>•</span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "2px" }}>
+              <span className="inline-meta">
                 <Wind size={12} />
                 {item.wind_speed} km/h
               </span>

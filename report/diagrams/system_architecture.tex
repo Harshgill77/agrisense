@@ -1,0 +1,150 @@
+% System architecture of AgriSense: deployment and component view (as implemented).
+% Portrait layout for an A4 page (about 16 cm x 20 cm).
+\begin{tikzpicture}[x=1cm,y=1cm,
+  sub/.style={font=\sffamily\fontsize{6.4}{7.6}\selectfont},
+  cmp/.style={base, inner sep=3pt, minimum height=0.62cm},
+  ccmp/.style={base, inner sep=3pt, minimum height=1.12cm, font=\sffamily\fontsize{7}{8.4}\selectfont, draw=dsLine, fill=white, text width=2.05cm},
+  pchip/.style={execute at begin node={\hyphenpenalty=10000}, rounded corners=5pt, draw=dsLine!70, fill=white, font=\sffamily\fontsize{6.6}{7.8}\selectfont, align=center, inner sep=2.5pt, minimum height=0.5cm, text width=2.0cm},
+  schip/.style={execute at begin node={\hyphenpenalty=10000}, rounded corners=3pt, draw=black!25, fill=white, font=\sffamily\fontsize{6.4}{7.6}\selectfont, align=center, inner sep=2.5pt, minimum height=0.52cm},
+  tierTag/.style={anchor=south west, font=\sffamily\bfseries\fontsize{7.5}{9}\selectfont, text=#1, inner sep=1pt},
+  grouptitle/.style={anchor=north, font=\sffamily\bfseries\fontsize{6.8}{8}\selectfont, text=black!75},
+  ext/.style={cloud, cloud puffs=11, cloud puff arc=115, aspect=2.1, draw=black!45, fill=white, line width=0.6pt,
+              align=center, font=\sffamily\fontsize{6.6}{7.8}\selectfont, inner sep=0pt, text width=2.15cm, drop shadow={opacity=0.12}},
+  conn/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.65pt, draw=black!60},
+  biconn/.style={{Stealth[length=5pt,width=4pt]}-{Stealth[length=5pt,width=4pt]}, line width=0.75pt, draw=black!65},
+  clbl/.style={font=\sffamily\fontsize{6}{7}\selectfont, text=black!70, inner sep=1pt},
+]
+
+\coordinate (ce) at (12.0,0);
+\coordinate (cw) at (2.2,0);
+\coordinate (apitop) at (0,-5.8);
+
+% ===================== User =====================
+\begin{scope}[shift={(1.0,-1.55)}]
+  \fill[dsLine!80] (0,0.32) circle (0.2);
+  \fill[dsLine!80, rounded corners=4pt] (-0.36,0.04) -- (0.36,0.04) -- (0.3,-0.62) -- (-0.3,-0.62) -- cycle;
+\end{scope}
+\node[font=\sffamily\bfseries\fontsize{7}{8.4}\selectfont, align=center] (user) at (1.0,-2.65) {User\\[-1pt]{\sffamily\mdseries\fontsize{6.2}{7.4}\selectfont farmer /}\\[-2pt]{\sffamily\mdseries\fontsize{6.2}{7.4}\selectfont canal planner}};
+
+% ===================== Client tier =====================
+\node[tierTag=dsLine!80!black] at (2.2,0.12) {CLIENT TIER $\cdot$ web browser};
+\draw[draw=dsLine, line width=0.9pt, fill=dsFill!55, rounded corners=6pt, drop shadow={opacity=0.12}] (2.2,0) rectangle (12.0,-4.8);
+\fill[dsLine!22, rounded corners=6pt] (2.2,0) rectangle (12.0,-0.55);
+\fill[dsLine!22] (2.2,-0.3) rectangle (12.0,-0.55);
+\draw[dsLine, line width=0.9pt] (2.2,-0.55) -- (12.0,-0.55);
+\foreach \i/\c in {0/red!60, 1/orange!80, 2/green!55!black} { \fill[\c] ({2.48+\i*0.24},-0.275) circle (0.075); }
+\node[rounded corners=5pt, fill=white, draw=dsLine!50, font=\sffamily\fontsize{6.2}{7}\selectfont, inner sep=2pt, minimum width=4.6cm] at (7.1,-0.275) {http://localhost:5173 \;(Vite)};
+
+\draw[draw=dsLine!80, fill=white, rounded corners=4pt, line width=0.6pt] (2.4,-0.75) rectangle (11.8,-2.9);
+\node[anchor=north, font=\sffamily\fontsize{7.2}{8.6}\selectfont] at (7.1,-0.83) {\textbf{React 19 single-page application} $\cdot$ {\fontsize{6.4}{7.6}\selectfont TypeScript $\cdot$ React Router $\cdot$ stage navigation}};
+\foreach \t [count=\i from 0] in {Login / Register, Area Selection, Crop Analysis, Moisture Stress, Weather, Field History, Settings, Dashboard Layout} {
+  \pgfmathsetmacro{\px}{3.55 + mod(\i,4)*2.35}
+  \pgfmathsetmacro{\py}{-1.68 - floor(\i/4)*0.68}
+  \node[pchip] at (\px,\py) {\t};
+}
+
+\node[ccmp] (apic)  at (3.55,-3.82) {\textbf{API Client}\\{\fontsize{6.4}{7.6}\selectfont fetch() to /api with Bearer JWT}};
+\node[ccmp] (mapc)  at (5.9,-3.82)  {\textbf{Map \& Drawing}\\{\fontsize{6.4}{7.6}\selectfont Leaflet-Geoman, GPS}};
+\node[ccmp] (chart) at (8.25,-3.82) {\textbf{Charts}\\{\fontsize{6.4}{7.6}\selectfont Recharts; GeoJSON maps}};
+\node[ccmp] (store) at (10.6,-3.82) {\textbf{Storage}\\{\fontsize{6.4}{7.6}\selectfont JWT, active field, cache}};
+
+\draw[conn] (user.east) -- (user.east -| cw);
+
+% ===================== Application server =====================
+\node[tierTag=mlLine!80!black, anchor=south east] at (12.0,-5.52) {APPLICATION SERVER $\cdot$ FastAPI + Uvicorn (ASGI) $\cdot$ port 8000};
+\draw[draw=mlLine, line width=0.9pt, fill=mlFill!45, rounded corners=6pt, drop shadow={opacity=0.12}] (0,-5.55) rectangle (12.0,-15.6);
+
+% API routers row
+\draw[draw=stLine, fill=stFill, rounded corners=4pt, line width=0.6pt] (0.2,-5.8) rectangle (11.8,-7.2);
+\node[font=\sffamily\bfseries\fontsize{6.8}{8}\selectfont, text=black!75, align=center] at (1.0,-6.5) {API\\routers\\{\mdseries\fontsize{6}{7}\selectfont /api/\ldots}};
+\foreach \t [count=\i from 0] in {auth, fields, crop, moisture, analysis, weather, bhoonidhi} {
+  \node[schip, text width=1.05cm] at ({2.45+\i*1.37},-6.32) {\t};
+}
+\node[sub, text=black!65] at (7.0,-6.92) {Pydantic v2 validation $\cdot$ JWT dependency $\cdot$ CORS $\cdot$ field-ownership checks};
+
+% client <-> server
+\draw[biconn] (apic.south) -- (apic.south |- apitop) node[pos=0.5, left, clbl]{HTTPS $\cdot$ JSON $\cdot$ Bearer JWT};
+
+% service groups (2 x 2)
+\newcommand{\svcgroup}[6]{% x0,y0,x1,y1,title,colour
+  \draw[draw=#6, fill=#6!12, rounded corners=4pt, line width=0.6pt] (#1,#2) rectangle (#3,#4);
+  \node[grouptitle] at ({(#1+#3)/2},{#2-0.08}) {#5};
+}
+\svcgroup{0.2}{-7.45}{4.8}{-10.6}{Stage 1 $\cdot$ Field}{dbLine}
+\svcgroup{5.0}{-7.45}{9.6}{-10.6}{Stage 2 $\cdot$ Crop}{mlLine}
+\svcgroup{0.2}{-10.8}{4.8}{-13.95}{Stage 3 $\cdot$ Moisture}{stLine}
+\svcgroup{5.0}{-10.8}{9.6}{-13.95}{Weather \& Season}{wxLine}
+
+\foreach \t [count=\i from 0] in {{Field validation $\cdot$ Shapely + PostGIS}, {Reverse geocoding $\cdot$ village, district, state}, {AI land-use check $\cdot$ vision model}} {
+  \node[schip, text width=4.0cm] at (2.5,{-8.25-\i*0.72}) {\t};
+}
+\foreach \t [count=\i from 0] in {{Features (36) + phenology rules}, {Ground truth + location prior}, {Earth Engine RF $\cdot$ spatial hold-out}, {Signal fusion + growth stage}} {
+  \node[schip, text width=4.0cm] at (7.3,{-8.15-\i*0.64}) {\t};
+}
+\foreach \t [count=\i from 0] in {{Stress scoring $\cdot$ 5 indicators}, {10 m stress map $\cdot$ 300 sampled cells}, {Stress trend + data quality}} {
+  \node[schip, text width=4.0cm] at (2.5,{-11.65-\i*0.72}) {\t};
+}
+\foreach \t [count=\i from 0] in {{Forecast: ET$_0$, VPD, soil moisture}, {Irrigation outlook + rain gate}, {Agronomic alerts}, {Season service $\cdot$ Kharif / Rabi / Zaid}} {
+  \node[schip, text width=4.0cm] at (7.3,{-11.55-\i*0.64}) {\t};
+}
+
+% integration column
+\draw[draw=ppLine, fill=ppFill, rounded corners=4pt, line width=0.6pt] (9.8,-7.45) rectangle (11.8,-13.95);
+\node[grouptitle, align=center] at (10.8,-7.53) {Integration\\clients};
+\node[schip, text width=1.6cm] (ic1) at (10.8,-8.75)  {\textbf{Earth Engine}\\retry, batching, cache};
+\node[schip, text width=1.6cm] (ic2) at (10.8,-10.35) {\textbf{Bhoonidhi}\\token refresh, paging};
+\node[schip, text width=1.6cm] (ic3) at (10.8,-11.95) {\textbf{Weather}\\httpx client};
+\node[schip, text width=1.6cm] (ic4) at (10.8,-13.3)  {\textbf{Vision \& geo}\\httpx clients};
+
+% core strip
+\draw[draw=black!30, fill=white, rounded corners=4pt, line width=0.6pt] (0.2,-14.15) rectangle (11.8,-15.35);
+\node[schip, text width=2.3cm] (orm) at (1.7,-14.75) {\textbf{ORM}\\SQLAlchemy 2 + GeoAlchemy2};
+\node[schip, text width=2.3cm] at (4.6,-14.75) {\textbf{Security}\\PyJWT + bcrypt};
+\node[schip, text width=2.3cm] at (7.5,-14.75) {\textbf{Startup checks}\\GEE, Bhoonidhi, DB};
+\node[schip, text width=2.3cm] at (10.35,-14.75) {\textbf{Diagnostics}\\scene logs, quality flags};
+
+% ===================== Data tier =====================
+\node[tierTag=dbLine!80!black, anchor=south east] at (12.0,-16.4) {DATA TIER};
+\draw[draw=dbLine, line width=0.9pt, fill=dbFill!50, rounded corners=6pt, drop shadow={opacity=0.12}] (0,-16.45) rectangle (12.0,-20.0);
+\node[cylinder, shape border rotate=90, aspect=0.16, draw=dbLine, line width=0.8pt, cylinder uses custom fill,
+      cylinder body fill=white, cylinder end fill=dbFill, minimum width=4.9cm, minimum height=3.0cm,
+      align=center, font=\sffamily\fontsize{6.6}{7.9}\selectfont, text width=4.5cm] (pg) at (2.95,-18.22)
+  {\textbf{PostgreSQL 15 + PostGIS 3.3}\\Docker container \texttt{agrisense-db}, port 5432\\[2pt]users $\cdot$ fields (POLYGON, SRID 4326)\\analysis\_results (JSON maps, series)};
+\node[cmp, draw=dbLine, fill=white, text width=2.5cm] (csv) at (7.3,-18.22) {\textbf{Reference CSV}\\{\fontsize{6.4}{7.6}\selectfont 5,000 crop polygons, STRtree index in memory}};
+\node[cmp, draw=dbLine, fill=white, text width=2.5cm] (env) at (10.3,-18.22) {\textbf{Configuration}\\{\fontsize{6.4}{7.6}\selectfont .env: DB URL, JWT secret, GEE project, API keys}};
+
+\draw[biconn] (orm.south) -- (orm.south |- pg.north) node[pos=0.5, right, clbl]{SQL (psycopg2)};
+\draw[conn, dashed] (6.05,-17.55) -- (6.05,-15.35) node[pos=0.45, right, clbl]{loaded once};
+
+% ===================== External services =====================
+\node[tierTag=black!70] at (12.45,0.12) {EXTERNAL SERVICES};
+\node[ext] (nom1)  at (14.25,-1.3) {\textbf{Nominatim}\\place search};
+\node[ext] (tiles) at (14.25,-3.55) {\textbf{Esri World Imagery}\\\& OSM map tiles};
+\node[ext] (gee)  at (14.25,-8.75) {\textbf{Google Earth Engine}\\S1, S2, Landsat, Cloud Score+};
+\node[ext] (bhoo) at (14.25,-10.35) {\textbf{Bhoonidhi API}\\ISRO / NRSC};
+\node[ext] (om)   at (14.25,-11.95) {\textbf{Open-Meteo}\\ECMWF IFS 0.25$^\circ$};
+\node[ext] (oai)  at (14.25,-13.55) {\textbf{OpenAI API}\\GPT-4o-mini vision};
+\node[ext] (nom2) at (14.25,-15.15) {\textbf{Nominatim + ArcGIS}\\geocoding, imagery};
+
+\draw[conn] (nom1.west -| ce) -- (nom1.west) node[midway, above, clbl]{search};
+\draw[conn] (tiles.west -| ce) -- (tiles.west) node[midway, above, clbl]{tiles};
+\draw[conn] (ic1.east) -- (gee.west |- ic1.east);
+\draw[conn] (ic2.east) -- (bhoo.west |- ic2.east);
+\draw[conn] (ic3.east) -- (om.west |- ic3.east);
+\draw[conn] (ic4.east) -- ++(0.3,0) |- (oai.west);
+\draw[conn] (ic4.east) -- ++(0.3,0) |- (nom2.west);
+
+% ===================== Legend =====================
+\draw[draw=black!25, fill=white, rounded corners=4pt] (12.45,-16.45) rectangle (16.0,-20.0);
+\node[anchor=north west, font=\sffamily\bfseries\fontsize{7}{8.4}\selectfont, text=black!70] at (12.6,-16.55) {Legend};
+\foreach \c/\t [count=\i from 0] in {dsFill/Client tier, mlFill/Application server, dbFill/Data tier} {
+  \fill[\c, draw=black!35] (12.65,{-17.2-\i*0.42}) rectangle (13.0,{-17.45-\i*0.42});
+  \node[anchor=west, sub] at (13.1,{-17.33-\i*0.42}) {\t};
+}
+\node[ext, text width=0.3cm, aspect=1.6, cloud puffs=8, font=\tiny, drop shadow={opacity=0}] at (12.83,-18.53) {\,};
+\node[anchor=west, sub] at (13.1,-18.53) {External service};
+\draw[conn] (12.65,-18.98) -- (13.3,-18.98); \node[anchor=west, sub] at (13.35,-18.98) {request};
+\draw[biconn] (12.65,-19.36) -- (13.3,-19.36); \node[anchor=west, sub] at (13.35,-19.36) {request / response};
+\draw[conn, dashed] (12.65,-19.74) -- (13.3,-19.74); \node[anchor=west, sub] at (13.35,-19.74) {loaded at start-up};
+
+\end{tikzpicture}

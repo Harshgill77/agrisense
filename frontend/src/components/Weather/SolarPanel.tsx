@@ -36,19 +36,13 @@ export const SolarPanel: React.FC<SolarPanelProps> = ({ solar }) => {
             <Sun size={18} />
           </div>
           <div>
-            <h3 className="weather-card-title">Solar & Daylight Dynamics</h3>
-            <span className="weather-card-subtitle">Photoperiod, Irradiance & UV Radiation</span>
+            <h3 className="weather-card-title">Sun & daylight</h3>
+            <span className="weather-card-subtitle">Photoperiod, irradiance and UV</span>
           </div>
         </div>
 
-        <span
-          className="location-chip"
-          style={{
-            background: solar.uv_index_max >= 8 ? "#fee2e2" : "#fef9c3",
-            color: solar.uv_index_max >= 8 ? "#b91c1c" : "#854d0e",
-          }}
-        >
-          UV Max: {solar.uv_index_max}
+        <span className={`location-chip ${solar.uv_index_max >= 8 ? "location-chip--danger" : "location-chip--warning"}`}>
+          UV max {solar.uv_index_max}
         </span>
       </div>
 
@@ -66,50 +60,38 @@ export const SolarPanel: React.FC<SolarPanelProps> = ({ solar }) => {
           />
         )}
 
-        <div style={{ position: "absolute", bottom: "4px", left: "10%", display: "flex", alignItems: "center", gap: "4px", fontSize: "0.8rem", fontWeight: 700, color: "#d97706" }}>
-          <Sunrise size={15} /> {solar.sunrise}
+        <div className="sun-arc-label sun-arc-label--rise">
+          <Sunrise size={14} /> {solar.sunrise}
         </div>
 
-        <div style={{ position: "absolute", bottom: "4px", right: "10%", display: "flex", alignItems: "center", gap: "4px", fontSize: "0.8rem", fontWeight: 700, color: "#ea580c" }}>
-          <Sunset size={15} /> {solar.sunset}
+        <div className="sun-arc-label sun-arc-label--set">
+          <Sunset size={14} /> {solar.sunset}
         </div>
       </div>
 
-      {/* Solar Metrics Grid */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", gap: "10px", marginTop: "10px" }}>
-        <div style={{ background: "#f8fafc", padding: "10px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
-          <span style={{ fontSize: "0.72rem", color: "#64748b", fontWeight: 600, display: "block" }}>
-            Daylight Duration
-          </span>
-          <span style={{ fontSize: "1.1rem", fontWeight: 700, color: "#1e293b" }}>
-            {solar.daylight_duration_hours}h
+      {/* Solar metrics */}
+      <div className="weather-stat-grid">
+        <div className="weather-stat-tile">
+          <span className="weather-stat-label">Daylight</span>
+          <span className="weather-stat-value">{solar.daylight_duration_hours}h</span>
+        </div>
+
+        <div className="weather-stat-tile">
+          <span className="weather-stat-label">Sunshine</span>
+          <span className="weather-stat-value" style={{ color: "var(--brand)" }}>{solar.sunshine_duration_hours}h</span>
+        </div>
+
+        <div className="weather-stat-tile">
+          <span className="weather-stat-label">Shortwave radiation</span>
+          <span className="weather-stat-value">
+            {solar.shortwave_radiation_wm2} <small className="weather-unit">W/m²</small>
           </span>
         </div>
 
-        <div style={{ background: "#f8fafc", padding: "10px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
-          <span style={{ fontSize: "0.72rem", color: "#64748b", fontWeight: 600, display: "block" }}>
-            Sunshine Hours
-          </span>
-          <span style={{ fontSize: "1.1rem", fontWeight: 700, color: "#15803d" }}>
-            {solar.sunshine_duration_hours}h
-          </span>
-        </div>
-
-        <div style={{ background: "#f8fafc", padding: "10px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
-          <span style={{ fontSize: "0.72rem", color: "#64748b", fontWeight: 600, display: "block" }}>
-            Shortwave Radiation
-          </span>
-          <span style={{ fontSize: "1.1rem", fontWeight: 700, color: "#0f172a" }}>
-            {solar.shortwave_radiation_wm2} <small style={{ fontSize: "0.7rem", color: "#64748b" }}>W/m²</small>
-          </span>
-        </div>
-
-        <div style={{ background: "#f8fafc", padding: "10px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
-          <span style={{ fontSize: "0.72rem", color: "#64748b", fontWeight: 600, display: "block" }}>
-            Direct Irradiance
-          </span>
-          <span style={{ fontSize: "1.1rem", fontWeight: 700, color: "#d97706" }}>
-            {solar.direct_radiation_wm2} <small style={{ fontSize: "0.7rem", color: "#64748b" }}>W/m²</small>
+        <div className="weather-stat-tile">
+          <span className="weather-stat-label">Direct irradiance</span>
+          <span className="weather-stat-value" style={{ color: "#b45309" }}>
+            {solar.direct_radiation_wm2} <small className="weather-unit">W/m²</small>
           </span>
         </div>
       </div>

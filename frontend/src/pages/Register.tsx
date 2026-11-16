@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Lock, Mail, User, Leaf, AlertCircle, CheckCircle } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, User, AlertCircle, CheckCircle } from "lucide-react";
 import ApiService from "../services/api";
+import AuthLayout from "../components/AuthLayout";
 
 const Register: React.FC = () => {
   const navigate = useNavigate();
@@ -52,126 +53,127 @@ const Register: React.FC = () => {
   };
 
   return (
-    <div className="register-page">
-      <div className="auth-card">
-        <div className="auth-header">
-          <div className="auth-brand">
-            <Leaf size={28} />
-          </div>
-          <h1 className="auth-title">Create Account</h1>
-          <p className="auth-subtitle">Register to set up your agricultural field advisories</p>
-        </div>
+    <AuthLayout>
+      <div className="auth-header">
+        <h1 className="auth-title">Create your account</h1>
+        <p className="auth-subtitle">Set up field monitoring in under a minute.</p>
+      </div>
 
+      <form onSubmit={handleSubmit} className="auth-form">
         {error && (
-          <div className="alert-container alert-danger">
-            <AlertCircle size={18} style={{ flexShrink: 0 }} />
+          <div className="alert-container alert-danger" role="alert">
+            <AlertCircle size={16} />
             <span>{error}</span>
           </div>
         )}
 
         {success && (
-          <div className="alert-container alert-success">
-            <CheckCircle size={18} style={{ flexShrink: 0 }} />
+          <div className="alert-container alert-success" role="status">
+            <CheckCircle size={16} />
             <span>{success}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="auth-form">
-          <div className="field-group">
-            <label className="field-label-small">Full Name</label>
-            <div className="input-wrapper">
-              <User size={18} className="input-icon" />
-              <input
-                type="text"
-                placeholder="John Doe"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="input-with-icon"
-                required
-                disabled={isLoading}
-              />
-            </div>
+        <div className="field-group">
+          <label className="field-label" htmlFor="reg-name">Full name</label>
+          <div className="input-wrapper">
+            <User size={16} className="input-icon" />
+            <input
+              id="reg-name"
+              type="text"
+              autoComplete="name"
+              placeholder="Your name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="input-with-icon"
+              required
+              disabled={isLoading}
+            />
           </div>
-
-          <div className="field-group">
-            <label className="field-label-small">Email Address</label>
-            <div className="input-wrapper">
-              <Mail size={18} className="input-icon" />
-              <input
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="input-with-icon"
-                required
-                disabled={isLoading}
-              />
-            </div>
-          </div>
-
-          <div className="field-group">
-            <label className="field-label-small">Password</label>
-            <div className="input-wrapper">
-              <Lock size={18} className="input-icon" />
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Minimum 6 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="input-with-icon-right"
-                required
-                disabled={isLoading}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="password-toggle"
-                disabled={isLoading}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </div>
-
-          <div className="field-group">
-            <label className="field-label-small">Confirm Password</label>
-            <div className="input-wrapper">
-              <Lock size={18} className="input-icon" />
-              <input
-                type={showConfirmPassword ? "text" : "password"}
-                placeholder="Re-enter password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="input-with-icon-right"
-                required
-                disabled={isLoading}
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="password-toggle"
-                disabled={isLoading}
-              >
-                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </div>
-
-          <button type="submit" className="confirm-btn" disabled={isLoading}>
-            {isLoading ? "Creating Account..." : "Register"}
-          </button>
-        </form>
-
-        <div className="auth-footer">
-          <span>
-            Already have an account?{" "}
-            <Link to="/login" className="auth-link">
-              Sign in
-            </Link>
-          </span>
         </div>
-      </div>
-    </div>
+
+        <div className="field-group">
+          <label className="field-label" htmlFor="reg-email">Email</label>
+          <div className="input-wrapper">
+            <Mail size={16} className="input-icon" />
+            <input
+              id="reg-email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="input-with-icon"
+              required
+              disabled={isLoading}
+            />
+          </div>
+        </div>
+
+        <div className="field-group">
+          <label className="field-label" htmlFor="reg-password">Password</label>
+          <div className="input-wrapper">
+            <Lock size={16} className="input-icon" />
+            <input
+              id="reg-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder="At least 6 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="input-with-icon-right"
+              required
+              disabled={isLoading}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="password-toggle"
+              disabled={isLoading}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+        </div>
+
+        <div className="field-group">
+          <label className="field-label" htmlFor="reg-confirm">Confirm password</label>
+          <div className="input-wrapper">
+            <Lock size={16} className="input-icon" />
+            <input
+              id="reg-confirm"
+              type={showConfirmPassword ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder="Re-enter password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="input-with-icon-right"
+              required
+              disabled={isLoading}
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              className="password-toggle"
+              disabled={isLoading}
+              aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+            >
+              {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" className="confirm-btn" disabled={isLoading}>
+          {isLoading ? "Creating account…" : "Create account"}
+        </button>
+      </form>
+
+      <p className="auth-footer">
+        Already have an account?{" "}
+        <Link to="/login" className="auth-link">Sign in</Link>
+      </p>
+    </AuthLayout>
   );
 };
 

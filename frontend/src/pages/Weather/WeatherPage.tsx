@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useCallback } from "react";
 import {
-  Sparkles,
   AlertOctagon,
-  RefreshCw,
+  CalendarDays,
+  Clock,
   Cpu,
+  RefreshCw,
+  Sprout,
+  Wind,
 } from "lucide-react";
 import ApiService from "../../services/api";
 import { useFieldContext } from "../../layouts/DashboardLayout";
-import WeatherBackground from "../../components/Weather/WeatherBackground";
 import WeatherHeader from "../../components/Weather/WeatherHeader";
 import CurrentWeatherHero from "../../components/Weather/CurrentWeatherHero";
 import WeatherTimelinePanel from "../../components/Weather/WeatherTimelinePanel";
@@ -18,9 +20,18 @@ import IrrigationOutlookPanel from "../../components/Weather/IrrigationOutlookPa
 import WindPanel from "../../components/Weather/WindPanel";
 import SolarPanel from "../../components/Weather/SolarPanel";
 import AtmosphericPanel from "../../components/Weather/AtmosphericPanel";
-import WeatherAlertsPanel from "../../components/Weather/WeatherAlertsPanel";
+import TodayAdvice from "../../components/Weather/TodayAdvice";
 import WeatherSkeleton from "../../components/Weather/WeatherSkeleton";
 import "./WeatherPage.css";
+
+type DetailTab = "today" | "week" | "farm" | "sky";
+
+const DETAIL_TABS: { key: DetailTab; label: string; icon: React.FC<{ size?: number }> }[] = [
+  { key: "today", label: "Next 24 hours", icon: Clock },
+  { key: "week", label: "Next 10 days", icon: CalendarDays },
+  { key: "farm", label: "Irrigation and soil", icon: Sprout },
+  { key: "sky", label: "Wind, sun and air", icon: Wind },
+];
 
 // Default coordinates (Ludhiana / Punjab agricultural center) if no field selected yet
 const DEFAULT_LAT = 30.9010;
@@ -34,6 +45,7 @@ export const WeatherPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<DetailTab>("today");
 
   // Load user saved fields for quick switching
   useEffect(() => {
@@ -101,21 +113,18 @@ export const WeatherPage: React.FC = () => {
   if (error && !forecast) {
     return (
       <div className="weather-page-container">
-        <div className="weather-card" style={{ textAlign: "center", padding: "48px 24px" }}>
-          <AlertOctagon size={48} color="#ef4444" style={{ margin: "0 auto 16px" }} />
-          <h2 style={{ fontSize: "1.3rem", color: "#1e293b", marginBottom: "8px" }}>
-            Weather Service Temporarily Unavailable
-          </h2>
-          <p style={{ color: "#64748b", maxWidth: "480px", margin: "0 auto 20px" }}>
-            {error}
-          </p>
+        <div className="weather-card weather-error-card">
+          <div className="weather-error-icon">
+            <AlertOctagon size={24} />
+          </div>
+          <h2>Weather service temporarily unavailable</h2>
+          <p>{error}</p>
           <button
             onClick={() => fetchForecast(true)}
-            className="weather-refresh-btn"
-            style={{ margin: "0 auto" }}
+            className="btn btn-secondary btn-sm"
           >
-            <RefreshCw size={16} />
-            <span>Retry Connection</span>
+            <RefreshCw size={15} />
+            <span>Retry</span>
           </button>
         </div>
       </div>
@@ -126,12 +135,6 @@ export const WeatherPage: React.FC = () => {
 
   return (
     <div className="weather-page-container">
-      {/* Reactive Ambient Background */}
-      <WeatherBackground
-        iconType={forecast.current.condition.icon_type}
-        isDay={forecast.current.is_day}
-      />
-
       {/* Top Header & Field Selector */}
       <WeatherHeader
         location={forecast.location}
@@ -142,75 +145,73 @@ export const WeatherPage: React.FC = () => {
         isRefreshing={isRefreshing}
       />
 
-      {/* Natural Language Agronomic Summary */}
-      <div className="weather-summary-banner">
-        <div className="summary-icon-badge">
-          <Sparkles size={20} />
-        </div>
-        <div style={{ flex: 1 }}>
-          <strong style={{ color: "#14532d", marginRight: "6px" }}>Today's Agronomic Weather Summary:</strong>
-          <span>{forecast.today_summary}</span>
-        </div>
-      </div>
-
-      {/* Weather Alerts (if any) */}
-      {forecast.alerts && forecast.alerts.length > 0 && (
-        <WeatherAlertsPanel alerts={forecast.alerts} />
-      )}
-
-      {/* Hero Section: Live Atmosphere + Day Progression */}
-      <div className="weather-hero-grid">
+      {/* 1. Today: current conditions + what it means for the field */}
+      <div className="weather-today-grid">
         <CurrentWeatherHero current={forecast.current} />
-        <WeatherTimelinePanel timeline={forecast.timeline} />
+        <TodayAdvice
+          summary={forecast.today_summary}
+          outlook={forecast.irrigation_outlook}
+          alerts={forecast.alerts}
+        />
       </div>
 
-      {/* Hourly Forecast (24 Hours) + Charts */}
-      <HourlyForecastPanel hourly={forecast.hourly} />
+      {/* 2. Forecast details, one topic at a time */}
+      <section className="weather-tabs-section">
+        <div className="weather-tabs" role="tablist" aria-label="Forecast details">
+          {DETAIL_TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.key}
+              className={`weather-tab ${tab === t.key ? "is-active" : ""}`}
+              onClick={() => setTab(t.key)}
+            >
+              <t.icon size={15} />
+              {t.label}
+            </button>
+          ))}
+        </div>
 
-      {/* 10-Day Medium-Range Outlook */}
-      <DailyForecastPanel daily={forecast.daily} />
+        <div className="weather-tab-panel" role="tabpanel">
+          {tab === "today" && (
+            <>
+              <WeatherTimelinePanel timeline={forecast.timeline} />
+              <HourlyForecastPanel hourly={forecast.hourly} />
+            </>
+          )}
+          {tab === "week" && <DailyForecastPanel daily={forecast.daily} />}
+          {tab === "farm" && (
+            <>
+              <IrrigationOutlookPanel outlook={forecast.irrigation_outlook} />
+              <AgriculturalWeatherPanel agricultural={forecast.agricultural} />
+            </>
+          )}
+          {tab === "sky" && (
+            <>
+              <div className="wind-solar-grid">
+                <WindPanel wind={forecast.wind} />
+                <SolarPanel solar={forecast.solar} />
+              </div>
+              <AtmosphericPanel atmospheric={forecast.atmospheric} />
+            </>
+          )}
+        </div>
+      </section>
 
-      {/* Agricultural Weather Intelligence (ET0, Multi-depth Soil, VPD) */}
-      <AgriculturalWeatherPanel agricultural={forecast.agricultural} />
-
-      {/* Irrigation Weather Outlook */}
-      <IrrigationOutlookPanel outlook={forecast.irrigation_outlook} />
-
-      {/* Wind & Solar Dynamics Grid */}
-      <div className="wind-solar-grid">
-        <WindPanel wind={forecast.wind} />
-        <SolarPanel solar={forecast.solar} />
-      </div>
-
-      {/* Atmospheric & Boundary Layer Details */}
-      <AtmosphericPanel atmospheric={forecast.atmospheric} />
-
-      {/* Transparency & Data Source Footer Card */}
-      <div
-        className="weather-card"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: "12px",
-          padding: "14px 20px",
-          background: "rgba(255, 255, 255, 0.7)",
-          fontSize: "0.8rem",
-          color: "#64748b",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <Cpu size={16} color="#15803d" />
+      {/* Data source footer */}
+      <footer className="weather-footer">
+        <div className="weather-footer-item">
+          <Cpu size={14} />
           <span>
-            Forecast Engine: <strong>Open-Meteo API</strong> • High-Resolution Global Model: <strong>ECMWF IFS HRES (0.1° / 0.25°)</strong>
+            Forecast engine: <strong>Open-Meteo API</strong> · Model: <strong>ECMWF IFS HRES (0.1° / 0.25°)</strong>
           </span>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-          <span>Grid Coordinates: {forecast.location.latitude.toFixed(4)}°N, {forecast.location.longitude.toFixed(4)}°E</span>
+        <div className="weather-footer-meta">
+          <span>Grid: {forecast.location.latitude.toFixed(4)}°N, {forecast.location.longitude.toFixed(4)}°E</span>
           <span>Timezone: {forecast.metadata.timezone_abbreviation} (UTC+05:30)</span>
         </div>
-      </div>
+      </footer>
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
 import { MapContainer, Polygon, TileLayer, GeoJSON, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -49,27 +49,35 @@ const stressColor = (stress?: string, score?: number) => {
   return colorMap[stress || ""] || "#22c55e";
 };
 
-const FitFieldBounds: React.FC<{ positions: [number, number][] }> = ({ positions }) => {
+// Re-fits only when the field itself changes. The MapContainer opens at the field's
+// bounds, so there is no first-load jump (each jump downloads a new set of tiles).
+const FitFieldBounds: React.FC<{ bounds: L.LatLngBounds | null }> = ({ bounds }) => {
   const map = useMap();
+  const isFirstRun = useRef(true);
   useEffect(() => {
-    if (positions.length > 2) {
-      map.fitBounds(positions, { padding: [18, 18], maxZoom: 17 });
+    if (isFirstRun.current) {
+      isFirstRun.current = false;
+      return;
     }
-  }, [map, positions]);
+    if (bounds) map.fitBounds(bounds, { padding: [18, 18], maxZoom: 17, animate: false });
+  }, [map, bounds]);
   return null;
 };
 
 const ResultMap: React.FC<ResultMapProps> = ({ geometry, overlay, mode, stressLevel, stressScore, crop }) => {
-  const coordinates = geometry?.coordinates?.[0] || [];
-  const positions = coordinates.map((point: number[]) => [point[1], point[0]] as [number, number]);
+  const positions = useMemo<[number, number][]>(
+    () => (geometry?.coordinates?.[0] || []).map((point: number[]) => [point[1], point[0]] as [number, number]),
+    [geometry],
+  );
+  const bounds = useMemo(() => (positions.length > 2 ? L.latLngBounds(positions) : null), [positions]);
   const center = useMemo<[number, number]>(() => {
     if (positions.length) {
-      const lat = positions.reduce((sum: number, point: [number, number]) => sum + point[0], 0) / positions.length;
-      const lng = positions.reduce((sum: number, point: [number, number]) => sum + point[1], 0) / positions.length;
+      const lat = positions.reduce((sum, point) => sum + point[0], 0) / positions.length;
+      const lng = positions.reduce((sum, point) => sum + point[1], 0) / positions.length;
       return [lat, lng];
     }
     return [30.901, 75.8573];
-  }, [geometry]);
+  }, [positions]);
 
   const fieldColor = mode === "crop"
     ? cropColor(crop)
@@ -79,19 +87,30 @@ const ResultMap: React.FC<ResultMapProps> = ({ geometry, overlay, mode, stressLe
     <div className="result-map-card">
       <div className="result-map-heading">
         <div>
-          <span className="result-map-kicker">{mode === "crop" ? "Spatial output" : "Spatial stress output"}</span>
-          <h3>{mode === "crop" ? "Crop Classification Map" : "Moisture Stress Map"}</h3>
+          <span className="result-map-kicker">Satellite overlay</span>
+          <h3>{mode === "crop" ? "Crop map" : "Stress map"}</h3>
         </div>
         <span className={`result-map-badge ${overlay?.features?.length ? "is-ready" : "is-ready"}`}>
           {overlay?.features?.length ? `${overlay.features.length} pixels` : (stressLevel || crop || "Field region")}
         </span>
       </div>
       <div className="result-map-viewport">
-        <MapContainer center={center} zoom={15} scrollWheelZoom={false} zoomControl={false}>
-          <FitFieldBounds positions={positions} />
+        <MapContainer
+          // react-leaflet ignores `bounds` when center+zoom are given, so pass one or the other
+          {...(bounds
+            ? { bounds, boundsOptions: { padding: [18, 18] as L.PointTuple, maxZoom: 17 } }
+            : { center, zoom: 15 })}
+          maxZoom={20}
+          scrollWheelZoom={false}
+          zoomControl={false}
+        >
+          <FitFieldBounds bounds={bounds} />
           <TileLayer
             attribution="&copy; Esri"
             url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+            maxNativeZoom={18}
+            maxZoom={20}
+            updateWhenZooming={false}
           />
           {positions.length > 2 && (
             <Polygon

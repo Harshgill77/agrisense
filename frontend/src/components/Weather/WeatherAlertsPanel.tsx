@@ -19,11 +19,11 @@ export const WeatherAlertsPanel: React.FC<WeatherAlertsPanelProps> = ({ alerts }
   if (alerts.length === 0) {
     return (
       <div className="weather-card">
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 0", color: "#166534" }}>
-          <ShieldCheck size={24} color="#16a34a" />
+        <div className="weather-alerts-clear">
+          <ShieldCheck size={22} />
           <div>
-            <h4 style={{ fontWeight: 700, fontSize: "0.95rem", margin: 0 }}>No Severe Weather Alerts Active</h4>
-            <span style={{ fontSize: "0.8rem", color: "#64748b" }}>Current environmental parameters are within standard safe agricultural ranges.</span>
+            <h4>No severe weather alerts</h4>
+            <span>Current conditions are within safe agricultural ranges.</span>
           </div>
         </div>
       </div>
@@ -34,17 +34,17 @@ export const WeatherAlertsPanel: React.FC<WeatherAlertsPanelProps> = ({ alerts }
     <div className="weather-card">
       <div className="weather-card-header">
         <div className="weather-card-title-group">
-          <div className="weather-card-title-icon" style={{ background: "#fee2e2", color: "#b91c1c" }}>
+          <div className="weather-card-title-icon weather-card-title-icon--danger">
             <AlertTriangle size={18} />
           </div>
           <div>
-            <h3 className="weather-card-title">Active Weather & Agronomic Alerts ({alerts.length})</h3>
-            <span className="weather-card-subtitle">Real-time threshold triggers computed from ECMWF forecast</span>
+            <h3 className="weather-card-title">Active alerts ({alerts.length})</h3>
+            <span className="weather-card-subtitle">Threshold triggers computed from the ECMWF forecast</span>
           </div>
         </div>
       </div>
 
-      <div>
+      <div className="alert-card-list">
         {alerts.map((alert) => {
           let sevClass = "alert-sev-advisory";
           let Icon = Info;
@@ -58,20 +58,16 @@ export const WeatherAlertsPanel: React.FC<WeatherAlertsPanelProps> = ({ alerts }
 
           return (
             <div key={alert.id} className={`alert-card-item ${sevClass}`}>
-              <Icon size={20} style={{ flexShrink: 0, marginTop: 2 }} />
-              <div style={{ flex: 1 }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" }}>
-                  <span style={{ fontWeight: 700, fontSize: "0.92rem" }}>{alert.title}</span>
-                  <span style={{ fontSize: "0.72rem", padding: "2px 8px", borderRadius: "10px", background: "rgba(0,0,0,0.06)", fontWeight: 600 }}>
-                    {alert.time_window}
-                  </span>
+              <Icon size={18} />
+              <div className="alert-card-body">
+                <div className="alert-card-title-row">
+                  <span className="alert-card-title">{alert.title}</span>
+                  <span className="alert-card-window">{alert.time_window}</span>
                 </div>
-                <p style={{ fontSize: "0.84rem", margin: "4px 0 6px", lineHeight: 1.45 }}>
-                  {alert.message}
-                </p>
-                <div style={{ fontSize: "0.8rem", fontWeight: 600, display: "flex", alignItems: "center", gap: "6px" }}>
-                  <span>Action:</span>
-                  <span style={{ opacity: 0.95 }}>{alert.recommendation}</span>
+                <p className="alert-card-message">{alert.message}</p>
+                <div className="alert-card-action">
+                  <strong>Action:</strong>
+                  <span>{alert.recommendation}</span>
                 </div>
               </div>
             </div>

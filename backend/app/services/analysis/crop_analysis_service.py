@@ -6,13 +6,12 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.services.analysis.bhoonidhi_service import BhoonidhiService
+from app.services.analysis.district_crop_prior_service import DistrictCropPriorService
 from app.services.analysis.gee_health_service import GEEHealthError, verify_gee_authentication
-from app.services.analysis.ground_truth_service import GroundTruthService
 from app.services.crop.crop_classification_service import ClassificationUnavailable, run_spatial_classification
 from app.services.crop.crop_features import extract_features
 from app.services.crop.crop_name_utils import normalize_crop_name
 from app.services.crop.growth_stage_service import detect_growth_stage
-from app.services.crop.local_crop_classifier import CsvTrainedCropModel
 from app.services.gee.sentinel1_service import get_s1_time_series
 from app.services.gee.sentinel2_service import get_s2_time_series
 from app.utils.analysis_window import resolve_analysis_window
@@ -22,10 +21,28 @@ logger = logging.getLogger("agrisense.analysis.crop")
 SOURCE_WEIGHTS = {
     "satellite_phenology": 0.50,
     "gee_rf": 0.40,
-    "ground_truth_csv_overlap": 0.35,
-    "ground_truth_csv_nearest": 0.20,
-    "csv_trained_ml": 0.20,
+    # Official district crop shares (DES/UPAg statistics, data/punjab_crop_priors.json).
+    # The weight is spread over crops by area share, so it never outweighs a phenology label.
+    "district_crop_prior": 0.30,
+    # Retired: these were built from synthetic demo data (data/punjab_gee_5000_advanced_records.csv)
+    # and are no longer called. Kept at 0 so stray signals carry no weight.
+    "ground_truth_csv_overlap": 0.0,
+    "ground_truth_csv_nearest": 0.0,
+    "csv_trained_ml": 0.0,
 }
+
+# Sources that observe the field itself. The district prior is only a regional base rate.
+FIELD_EVIDENCE_SOURCES = {"satellite_phenology", "gee_rf"}
+# When no field evidence voted, phenology is treated as an empty vote instead of being dropped:
+# confidence = prior vote for the winner / (prior weight + phenology weight).
+# This caps a prior-only prediction at 0.30 / 0.80 = 0.375 (e.g. Barnala Kharif: 0.98 share -> 0.368).
+PRIOR_ONLY_CONFIDENCE_SCALE = SOURCE_WEIGHTS["district_crop_prior"] / (
+    SOURCE_WEIGHTS["district_crop_prior"] + SOURCE_WEIGHTS["satellite_phenology"]
+)
+
+
+def _is_prior_only(active_sources: List[str]) -> bool:
+    return bool(active_sources) and not any(source in FIELD_EVIDENCE_SOURCES for source in active_sources)
 
 
 def _extract_gee_signal(geometry: Dict[str, Any], start_date: str, end_date: str) -> Optional[Dict[str, Any]]:
@@ -185,7 +202,12 @@ def _evaluate_phenological_crop_signal(
     return None
 
 
-def _fuse_crop_signals(*signals: Optional[Dict[str, Any]]) -> Tuple[str, float, List[str]]:
+def _crop_votes(*signals: Optional[Dict[str, Any]]) -> Tuple[Dict[str, float], List[str]]:
+    """Weighted votes per crop label.
+
+    A signal with a ``distribution`` (the district prior) spreads its weight over all labels
+    by share; any other signal votes for its single label with weight x confidence.
+    """
     votes: Dict[str, float] = defaultdict(float)
     active_sources: List[str] = []
     for signal in signals:
@@ -195,16 +217,37 @@ def _fuse_crop_signals(*signals: Optional[Dict[str, Any]]) -> Tuple[str, float, 
         if label in ("Unknown", "Insufficient Data"):
             continue
         weight = SOURCE_WEIGHTS.get(signal.get("source", ""), 0.2)
-        votes[label] += weight * float(signal.get("confidence", 0.5))
+        if weight <= 0:
+            continue
+        distribution = signal.get("distribution")
+        if distribution:
+            for crop, share in distribution.items():
+                votes[normalize_crop_name(crop)] += weight * float(share)
+        else:
+            votes[label] += weight * float(signal.get("confidence", 0.5))
         active_sources.append(str(signal.get("source")))
+    return votes, active_sources
 
+
+def _fuse_crop_signals(*signals: Optional[Dict[str, Any]]) -> Tuple[str, float, List[str]]:
+    votes, active_sources = _crop_votes(*signals)
     if not votes:
         return "Unknown", 0.0, active_sources
 
     winner = max(votes, key=votes.get)
     total_weight = sum(votes.values())
-    confidence = round(votes[winner] / total_weight, 3) if total_weight else 0.5
-    return winner, confidence, active_sources
+    confidence = votes[winner] / total_weight if total_weight else 0.5
+    if _is_prior_only(active_sources):
+        confidence *= PRIOR_ONLY_CONFIDENCE_SCALE
+    return winner, round(confidence, 3), active_sources
+
+
+def _vote_shares(*signals: Optional[Dict[str, Any]]) -> Dict[str, float]:
+    votes, _ = _crop_votes(*signals)
+    total = sum(votes.values())
+    if not total:
+        return {}
+    return {label: round(v / total, 3) for label, v in sorted(votes.items(), key=lambda kv: -kv[1]) if v / total >= 0.001}
 
 
 class CropAnalysisService:
@@ -239,11 +282,10 @@ class CropAnalysisService:
             "classificationMap": {"type": "FeatureCollection", "features": []},
             "area": {
                 "geometry": geometry,
-                "matched_records": 0,
                 "reference_crop": "Insufficient Data",
             },
             "dataSources": {
-                "ground_truth_csv": GroundTruthService.resolve_csv_path().as_posix(),
+                "crop_statistics": DistrictCropPriorService.data_files(),
                 "gee": gee_status,
                 "bhoonidhi": bhoonidhi_status,
                 "sentinel2_observations": s2_count,
@@ -366,17 +408,23 @@ class CropAnalysisService:
         # 2. Derive physical phenology signal
         phenology_signal = _evaluate_phenological_crop_signal(features, s2_obs, s1_obs)
 
-        # 3. Query Ground Truth CSV and ML model
-        csv_signal = GroundTruthService.predict_crop(geometry)
-        ml_signal = CsvTrainedCropModel.predict(geometry, season=csv_signal.get("season"))
+        # 3. District crop-share prior from official DES/UPAg statistics.
+        #    (Replaces the synthetic CSV overlap/nearest signals and the sklearn location model.)
+        prior_signal = DistrictCropPriorService.predict(
+            geometry,
+            peak_date=features.get("ndvi_peak_date"),
+            start_date=start_date,
+            end_date=end_date,
+        )
 
         # 4. Multi-Source Fusion
         crop_label, fused_confidence, active_sources = _fuse_crop_signals(
             phenology_signal,
             gee_signal,
-            csv_signal,
-            ml_signal,
+            prior_signal,
         )
+        vote_shares = _vote_shares(phenology_signal, gee_signal, prior_signal)
+        prior_only = _is_prior_only(active_sources)
         normalized_crop = normalize_crop_name(crop_label)
 
         # 5. Detect growth stage
@@ -420,11 +468,12 @@ class CropAnalysisService:
                 "confidence": fused_confidence,
                 "source": "fused",
                 "active_sources": active_sources,
+                "prior_only": prior_only,
+                "vote_shares": vote_shares,
                 "signals": {
                     "phenology": phenology_signal,
                     "gee": gee_signal,
-                    "csv": csv_signal,
-                    "ml": ml_signal,
+                    "district_prior": prior_signal,
                 },
             },
             "growthStage": {
@@ -432,7 +481,7 @@ class CropAnalysisService:
                 "confidence": stage_data.get("confidence"),
                 "sowing_date": stage_data.get("sowing_date"),
                 "days_since_sowing": stage_data.get("days_since_sowing"),
-                "season": stage_data.get("season") or csv_signal.get("season"),
+                "season": stage_data.get("season") or prior_signal.get("season"),
                 "method": stage_data.get("method"),
                 "evidence": stage_data.get("evidence", []),
             },
@@ -445,11 +494,11 @@ class CropAnalysisService:
             ),
             "area": {
                 "geometry": geometry,
-                "matched_records": csv_signal.get("matched_records", 0),
+                "district": prior_signal.get("district"),
                 "reference_crop": normalized_crop,
             },
             "dataSources": {
-                "ground_truth_csv": GroundTruthService.resolve_csv_path().as_posix(),
+                "crop_statistics": DistrictCropPriorService.data_files(),
                 "gee": gee_status,
                 "bhoonidhi": bhoonidhi_status,
                 "sentinel2_observations": s2_count,
@@ -474,7 +523,11 @@ class CropAnalysisService:
                     "Sentinel-2 indices computed",
                     "Sentinel-1 SAR integrated" if s1_count else "Sentinel-1 SAR unavailable",
                     "Phenological trajectory evaluated",
-                    "CSV ground-truth cross-referenced",
+                    "District crop statistics prior applied (DES/UPAg)",
+                    *(
+                        ["No satellite crop signature: crop taken from district statistics only, confidence capped"]
+                        if prior_only else []
+                    ),
                     "Bhoonidhi Sentinel-1 verified",
                 ],
                 "requested_window": {
