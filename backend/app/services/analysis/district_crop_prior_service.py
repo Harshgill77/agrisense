@@ -120,8 +120,12 @@ class DistrictCropPriorService:
         peak_date: Optional[str] = None,
         start_date: Optional[str] = None,
         end_date: Optional[str] = None,
+        season: Optional[str] = None,
+        season_basis: Optional[str] = None,
     ) -> Dict[str, Any]:
-        season, season_basis = infer_season(peak_date, start_date, end_date)
+        if season not in ("Kharif", "Rabi"):
+            season, season_basis = infer_season(peak_date, start_date, end_date)
+        season_basis = season_basis or "given by caller"
         try:
             priors = _load_priors()
             lookup = cls.lookup_district(geometry)

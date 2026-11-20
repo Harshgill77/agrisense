@@ -125,3 +125,63 @@ class DistrictCropPriorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _series(ndvi_by_date, ndwi=-0.2):
+    return [{"date": d, "NDVI": v, "NDWI": ndwi, "NDMI": 0.0, "EVI": v, "SAVI": v, "GNDVI": v} for d, v in ndvi_by_date]
+
+
+KHARIF_DATES = ["2026-05-10", "2026-06-05", "2026-06-20", "2026-07-05", "2026-07-25", "2026-08-15",
+                "2026-09-01", "2026-09-20", "2026-10-01", "2026-10-15", "2026-11-01", "2026-11-15"]
+
+
+class SeasonRuleTests(unittest.TestCase):
+    def setUp(self):
+        from app.services.crop.season_crop_rules import kharif_signal
+        self.kharif_signal = kharif_signal
+        self.paddy_ndvi = _series(zip(KHARIF_DATES, [0.8, 0.12, 0.15, 0.3, 0.6, 0.8, 0.85, 0.8, 0.6, 0.3, 0.2, 0.15]))
+        self.cotton_ndvi = _series(zip(KHARIF_DATES, [0.7, 0.3, 0.35, 0.45, 0.6, 0.7, 0.72, 0.65, 0.6, 0.5, 0.42, 0.35]))
+
+    def test_flooded_field_is_paddy(self):
+        s1 = [{"date": d, "VH": vh, "VV": -12.0} for d, vh in
+              [("2026-06-10", -20.0), ("2026-06-25", -27.5), ("2026-07-10", -24.0), ("2026-08-01", -18.0)]]
+        signal = self.kharif_signal(self.paddy_ndvi, s1, 2026)
+        self.assertEqual(signal["label"], "Paddy")
+        self.assertNotIn("distribution", signal)
+
+    def test_unflooded_long_season_is_cotton_or_maize_split(self):
+        s1 = [{"date": d, "VH": vh, "VV": -10.0} for d, vh in
+              [("2026-06-10", -19.0), ("2026-06-25", -18.5), ("2026-07-10", -18.0), ("2026-08-01", -17.0)]]
+        signal = self.kharif_signal(self.cotton_ndvi, s1, 2026)
+        self.assertEqual(signal["label"], "Cotton")
+        self.assertIn("Maize", signal["distribution"])
+
+    def test_district_shares_break_cotton_maize_tie(self):
+        phen = {"label": "Cotton", "confidence": 0.45, "source": "satellite_phenology",
+                "distribution": {"Cotton": 0.45, "Maize": 0.35, "Sugarcane": 0.17, "Paddy": 0.03}}
+        fazilka = {"label": "Paddy", "confidence": 0.57, "source": "district_crop_prior",
+                   "distribution": {"Paddy": 0.57, "Cotton": 0.40, "Maize": 0.001, "Sugarcane": 0.005, "Other Crop": 0.02}}
+        hoshiarpur = {"label": "Paddy", "confidence": 0.53, "source": "district_crop_prior",
+                      "distribution": {"Paddy": 0.53, "Maize": 0.29, "Sugarcane": 0.17, "Other Crop": 0.01}}
+        sangrur = {"label": "Paddy", "confidence": 0.99, "source": "district_crop_prior",
+                   "distribution": {"Paddy": 0.988, "Cotton": 0.005, "Maize": 0.001, "Sugarcane": 0.005}}
+        self.assertEqual(_fuse_crop_signals(phen, fazilka)[0], "Cotton")
+        self.assertEqual(_fuse_crop_signals(phen, hoshiarpur)[0], "Maize")
+        # Not flooded in an all-paddy district: most likely direct-seeded rice.
+        self.assertEqual(_fuse_crop_signals(phen, sangrur)[0], "Paddy")
+
+    def test_season_window(self):
+        from datetime import date
+        from unittest import mock
+        import app.utils.analysis_window as aw
+
+        class FakeDT:
+            @staticmethod
+            def now(tz=None):
+                import datetime as _dt
+                return _dt.datetime(self_date.year, self_date.month, self_date.day, tzinfo=tz)
+
+        for self_date, expected_start in [(date(2026, 11, 20), "2026-05-01"), (date(2027, 2, 10), "2026-10-15")]:
+            with mock.patch.object(aw, "datetime", FakeDT):
+                self.assertEqual(aw.resolve_crop_season_window(None, None), (expected_start, self_date.isoformat()))
+        self.assertEqual(aw.resolve_crop_season_window("2026-08-01", "2026-09-01"), ("2026-08-01", "2026-09-01"))

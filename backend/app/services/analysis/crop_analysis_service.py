@@ -6,15 +6,16 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.services.analysis.bhoonidhi_service import BhoonidhiService
-from app.services.analysis.district_crop_prior_service import DistrictCropPriorService
+from app.services.analysis.district_crop_prior_service import DistrictCropPriorService, infer_season
 from app.services.analysis.gee_health_service import GEEHealthError, verify_gee_authentication
 from app.services.crop.crop_classification_service import ClassificationUnavailable, run_spatial_classification
 from app.services.crop.crop_features import extract_features
 from app.services.crop.crop_name_utils import normalize_crop_name
 from app.services.crop.growth_stage_service import detect_growth_stage
+from app.services.crop.season_crop_rules import covers_kharif, covers_rabi, kharif_signal, rabi_signal
 from app.services.gee.sentinel1_service import get_s1_time_series
 from app.services.gee.sentinel2_service import get_s2_time_series
-from app.utils.analysis_window import resolve_analysis_window
+from app.utils.analysis_window import resolve_crop_season_window
 
 logger = logging.getLogger("agrisense.analysis.crop")
 
@@ -66,6 +67,26 @@ def _leading_field_label(*signals: Optional[Dict[str, Any]]) -> Optional[str]:
 
 def _prior_abstains(*signals: Optional[Dict[str, Any]]) -> bool:
     return _leading_field_label(*signals) in NON_CROP_LABELS
+
+
+# Floors for the tie-break below. Crops missing from the district statistics must not be zeroed out:
+# fodder and vegetables are not in APY data, so "Other Crop" gets an assumed 5% floor.
+TIEBREAK_PRIOR_FLOOR = 0.002
+TIEBREAK_OTHER_CROP_FLOOR = 0.05
+
+
+def _refine_with_prior(distribution: Dict[str, float], prior_distribution: Dict[str, float]) -> Dict[str, float]:
+    """Tie-break an ambiguous satellite vote (e.g. cotton vs maize) with district crop shares.
+
+    refined(crop) is proportional to satellite share(crop) x district share(crop).
+    """
+    scores = {}
+    for crop, share in distribution.items():
+        crop = normalize_crop_name(crop)
+        floor = TIEBREAK_OTHER_CROP_FLOOR if crop == "Other Crop" else TIEBREAK_PRIOR_FLOOR
+        scores[crop] = float(share) * max(float(prior_distribution.get(crop, 0.0)), floor)
+    total = sum(scores.values()) or 1.0
+    return {crop: s / total for crop, s in scores.items()}
 
 
 def _extract_gee_signal(geometry: Dict[str, Any], start_date: str, end_date: str) -> Optional[Dict[str, Any]]:
@@ -164,8 +185,15 @@ def _evaluate_phenological_crop_signal(
     features: Dict[str, Any],
     s2_obs: List[Dict[str, Any]],
     s1_obs: List[Dict[str, Any]],
+    season: Optional[str] = None,
+    end_date: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Scientifically deduce crop type from multi-temporal spectral and radar dynamics."""
+    """Deduce crop type from multi-temporal optical and radar dynamics.
+
+    Generic checks (water, bare soil, stable tree canopy) run first. Then, when the window covers
+    the whole season, the season rules in season_crop_rules.py decide; otherwise the older
+    peak-month rules below are used (short custom windows).
+    """
     if not s2_obs or len(s2_obs) < 3:
         return None
 
@@ -192,7 +220,17 @@ def _evaluate_phenological_crop_signal(
     if ndvi_min > 0.50 and ndvi_amp < 0.15 and ndvi_std < 0.05:
         return {"label": "Non-Crop", "confidence": 0.88, "source": "satellite_phenology", "reason": "Stable high canopy with minimal seasonal phenological variation."}
 
-    # Peak timing analysis
+    # Season-long rules (window from 1 May for Kharif, 15 Oct for Rabi)
+    if season and end_date:
+        end = datetime.strptime(end_date[:10], "%Y-%m-%d").date()
+        if season == "Kharif" and covers_kharif(s2_obs, end.year):
+            return kharif_signal(s2_obs, s1_obs, end.year)
+        if season == "Rabi":
+            rabi_start_year = end.year - 1 if end.month <= 6 else end.year
+            if covers_rabi(s2_obs, rabi_start_year):
+                return rabi_signal(s2_obs, s1_obs, rabi_start_year)
+
+    # Legacy peak-timing rules (used when the window does not cover the whole season)
     peak_month = 7
     if peak_date and len(peak_date) >= 7:
         try:
@@ -235,10 +273,22 @@ def _crop_votes(*signals: Optional[Dict[str, Any]]) -> Tuple[Dict[str, float], L
     votes: Dict[str, float] = defaultdict(float)
     active_sources: List[str] = []
     prior_abstains = _prior_abstains(*signals)
+    prior_distribution: Dict[str, float] = {}
+    if not prior_abstains:
+        for signal in signals:
+            if signal and signal.get("source") in PRIOR_SOURCES and signal.get("distribution"):
+                prior_distribution = signal["distribution"]
+    # An ambiguous satellite vote (with a distribution) uses the prior as a tie-break; the prior then
+    # does not vote a second time.
+    prior_used_in_tiebreak = bool(prior_distribution) and any(
+        s and s.get("source") in FIELD_EVIDENCE_SOURCES and s.get("distribution") for s in signals)
     for signal in signals:
         if not signal or not signal.get("label"):
             continue
         if prior_abstains and signal.get("source") in PRIOR_SOURCES:
+            continue
+        if prior_used_in_tiebreak and signal.get("source") in PRIOR_SOURCES:
+            active_sources.append(str(signal.get("source")))
             continue
         label = normalize_crop_name(signal["label"])
         if label in ("Unknown", "Insufficient Data"):
@@ -247,6 +297,8 @@ def _crop_votes(*signals: Optional[Dict[str, Any]]) -> Tuple[Dict[str, float], L
         if weight <= 0:
             continue
         distribution = signal.get("distribution")
+        if distribution and prior_used_in_tiebreak and signal.get("source") in FIELD_EVIDENCE_SOURCES:
+            distribution = _refine_with_prior(distribution, prior_distribution)
         if distribution:
             for crop, share in distribution.items():
                 votes[normalize_crop_name(crop)] += weight * float(share)
@@ -352,7 +404,8 @@ class CropAnalysisService:
         if not geometry:
             raise ValueError("Invalid AOI: field geometry is required for crop analysis.")
 
-        start_date, end_date = resolve_analysis_window(start_date, end_date)
+        season_window = not (start_date or end_date)
+        start_date, end_date = resolve_crop_season_window(start_date, end_date)
         print(f"\n{'='*75}\n[Stage 2 Crop Analysis] Starting analysis for window: {start_date} to {end_date}\n{'='*75}", flush=True)
 
         try:
@@ -432,16 +485,20 @@ class CropAnalysisService:
         # 1. Extract biophysical features
         features = extract_features(s2_obs, s1_obs)
 
-        # 2. Derive physical phenology signal
-        phenology_signal = _evaluate_phenological_crop_signal(features, s2_obs, s1_obs)
+        # 2. Season, then the physical phenology signal.
+        #    A season window (1 May / 15 Oct to today) is labelled by its middle date; a custom window
+        #    by its NDVI peak when that is unambiguous.
+        season, season_basis = infer_season(
+            None if season_window else features.get("ndvi_peak_date"), start_date, end_date)
+        phenology_signal = _evaluate_phenological_crop_signal(
+            features, s2_obs, s1_obs, season=season, end_date=end_date)
 
         # 3. District crop-share prior from official DES/UPAg statistics.
         #    (Replaces the synthetic CSV overlap/nearest signals and the sklearn location model.)
         prior_signal = DistrictCropPriorService.predict(
             geometry,
-            peak_date=features.get("ndvi_peak_date"),
-            start_date=start_date,
-            end_date=end_date,
+            season=season,
+            season_basis=season_basis,
         )
 
         # 4. Multi-Source Fusion

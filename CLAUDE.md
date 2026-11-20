@@ -55,19 +55,41 @@ and the backend returns 503 without the key.
 ## How analysis works (short)
 
 - Data: Sentinel-2 SR (SCL cloud mask; NDVI/EVI/NDMI/NDWI/NDRE/GNDVI/SAVI), Sentinel-1 GRD (VV, VH, VV/VH ratio), Landsat 8/9 LST.
-  The default window is the last 120 days (`app/utils/analysis_window.py`).
+  Moisture uses the last 120 days. **Crop analysis uses the whole season**
+  (`resolve_crop_season_window` in `app/utils/analysis_window.py`): from 1 May for Jul–Dec (Kharif),
+  from 15 Oct of the previous year for Jan–Jun (Rabi). This makes a crop run take about 55 s.
 - **Crop** (`app/services/analysis/crop_analysis_service.py`): several sources each vote with a weight:
-  - satellite phenology rules: 0.50 (main signal)
+  - satellite phenology rules: 0.50 (main signal). With a season window,
+    `app/services/crop/season_crop_rules.py` decides, after the generic water, bare-soil and tree checks:
+    - **Kharif:** a field flooded at transplanting is **Paddy**. The test is Sentinel-1 VH below −23 dB between 1 Jun and 10 Aug,
+      with Sentinel-2 NDWI as the fallback when radar is missing.
+    - Not flooded: green from June into autumn is Sugarcane. Green into late Sep/Oct is Cotton or Maize,
+      and a short season is Maize. These cases return a split vote (`distribution`).
+    - **Rabi:** a peak from late Dec to Apr is Wheat. An early peak that is already falling is Other Crop.
+      Rabi has not been validated yet.
+    - Short custom windows fall back to the old peak-month rules.
   - GEE RF: 0.40 (off)
   - district crop prior: 0.30. This is the official crop share for the field's district and season,
     spread over crops by share (`app/services/analysis/district_crop_prior_service.py`).
-    It is at most 0.30, so it can't outvote any phenology label.
+    It is at most 0.30, so it can't outvote a single phenology label.
+    When phenology returns a split vote (cotton vs maize), the prior acts as a **tie-break** instead:
+    satellite share × district share (`_refine_with_prior`), so Fazilka → Cotton and Hoshiarpur → Maize.
+    The prior then does not vote a second time. "Other Crop" gets an assumed 5% floor there,
+    because fodder and vegetables are missing from the statistics.
   - CSV ground-truth overlap, CSV nearest, and the sklearn location model are **retired**: weight 0 and no longer called.
     They were built on the synthetic CSV.
 
   Confidence = winning votes ÷ total votes. Fewer than 2 clear Sentinel-2 images returns "Insufficient Data".
-- **Season** comes from the NDVI peak month: Jun–Oct is Kharif, Dec–Apr is Rabi.
-  Otherwise it comes from the middle of the analysis window. It is used for the prior and for `growthStage.season`.
+- **Season** for a season window comes from its middle date: Kharif or Rabi.
+  For a custom window it comes from the NDVI peak month (Jun–Oct Kharif, Dec–Apr Rabi), else the window middle.
+  The same season feeds the phenology rules, the prior and `growthStage.season`.
+- **Validation** (`backend/scripts/validate_crop_rules.py`, report in `backend/data/validation/`):
+  - 220 random cropland spots, 10 per district, Kharif 2026; each district's predicted crop % is compared with the official %.
+  - Correlation across districts now vs before: Paddy 0.75 (was 0.00), Cotton 0.79 (was −0.13),
+    Maize 0.84 (was 0.13), Sugarcane 0.87 (never predicted before).
+  - The old version called 95.5% of spots Paddy.
+  - The rules were tuned on a separate 100-spot set (seed 7); validation used seed 11.
+  - This checks each district's crop mix, not individual fields.
 - **Crop statistics** (`backend/data/README_punjab_crop_data.md`) are all real, sourced numbers:
   - `punjab_crop_area_2014_2025.csv`: district × season × crop area, production and yield for 2014-15 to 2024-25,
     from DES APY (data.desagri.gov.in) and UPAg (DA&FW).
@@ -91,7 +113,11 @@ and the backend returns 503 without the key.
   There is still no real field-level accuracy number.
 - The sklearn location model (lon, lat, season → crop) scores ~98% on its own training data but 0–3% on held-out data.
   In other words, it has no predictive power, which is why it was retired.
-- Growth stage is driven by days since sowing, not NDVI, so it can report "Flowering" when NDVI is 0.21 (likely harvested).
+- Growth stage is driven by days since sowing, not NDVI. With the season window, November paddy now shows "Harvest",
+  but the estimated sowing date is the May low point after wheat (e.g. 11 May), not the June transplanting date.
+- Maize is over-predicted in the Shivalik foothill districts (Pathankot, Rupnagar, Mohali: 30–60% vs 10–32% official).
+  Short-season fodder and other crops look like maize there.
+- Sugarcane is over-predicted in Hoshiarpur and Jalandhar, where orchards and poplar look like sugarcane.
 - If phenology returns no label (fewer than 3 observations, or max NDVI below 0.40 with no other rule matching),
   the district prior alone decides the crop. Since 16 Nov 2026 its confidence is capped:
   share × 0.30 ÷ (0.30 + 0.50), so at most 0.375 (Barnala Kharif paddy: 0.98 becomes 0.37).
@@ -100,7 +126,8 @@ and the backend returns 503 without the key.
   The response then sets `cropPrediction.prior_abstained: true` and a quality-check note.
   As with any single-source vote, the fused confidence is then 1.0, whatever the rule's own confidence (0.88–0.95).
 - Harvested or bare fields score as moisture-stressed.
-- The Cotton rule never fires because the Paddy rule (Jul–Oct) matches first.
+- (Fixed 20 Nov 2026) The old Cotton rule never fired because the Paddy rule matched first.
+  Season rules now separate them by transplanting flood.
 
 ## Testing tips
 
