@@ -57,6 +57,23 @@ class CropFusionTests(unittest.TestCase):
         _, confidence, _ = _fuse_crop_signals(phenology, prior)
         self.assertGreater(confidence, 0.9)
 
+    def test_prior_abstains_when_satellite_says_non_crop(self):
+        prior = {"label": "Paddy", "confidence": 0.98, "source": "district_crop_prior",
+                 "distribution": {"Paddy": 0.98, "Cotton": 0.02}}
+        for non_crop in ("Bare Soil", "Water", "Non-Crop"):
+            phenology = {"label": non_crop, "confidence": 0.90, "source": "satellite_phenology"}
+            label, confidence, sources = _fuse_crop_signals(phenology, None, prior)
+            self.assertEqual(label, non_crop)
+            self.assertEqual(sources, ["satellite_phenology"])
+            self.assertEqual(_vote_shares(phenology, None, prior), {non_crop: 1.0})
+
+    def test_prior_still_votes_for_crop_labels(self):
+        phenology = {"label": "Other Crop", "confidence": 0.65, "source": "satellite_phenology"}
+        prior = {"label": "Paddy", "confidence": 0.98, "source": "district_crop_prior",
+                 "distribution": {"Paddy": 0.98, "Cotton": 0.02}}
+        _, _, sources = _fuse_crop_signals(phenology, None, prior)
+        self.assertEqual(sources, ["satellite_phenology", "district_crop_prior"])
+
     def test_retired_synthetic_sources_carry_no_weight(self):
         csv_signal = {"label": "Paddy", "confidence": 0.9, "source": "ground_truth_csv_overlap"}
         ml_signal = {"label": "Paddy", "confidence": 0.9, "source": "csv_trained_ml"}

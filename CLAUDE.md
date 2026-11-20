@@ -96,8 +96,9 @@ and the backend returns 503 without the key.
   the district prior alone decides the crop. Since 16 Nov 2026 its confidence is capped:
   share × 0.30 ÷ (0.30 + 0.50), so at most 0.375 (Barnala Kharif paddy: 0.98 becomes 0.37).
   The response then sets `cropPrediction.prior_only: true` and adds a quality-check note.
-- The prior still votes when phenology says Bare Soil, Water or Non-Crop, which lowers that confidence
-  (Bare Soil drops to about 0.6 in Barnala). Undecided whether the prior should abstain there.
+- Since 20 Nov 2026 the prior abstains when the leading satellite label is Bare Soil, Water or Non-Crop.
+  The response then sets `cropPrediction.prior_abstained: true` and a quality-check note.
+  As with any single-source vote, the fused confidence is then 1.0, whatever the rule's own confidence (0.88–0.95).
 - Harvested or bare fields score as moisture-stressed.
 - The Cotton rule never fires because the Paddy rule (Jul–Oct) matches first.
 

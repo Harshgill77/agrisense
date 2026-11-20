@@ -41,8 +41,31 @@ PRIOR_ONLY_CONFIDENCE_SCALE = SOURCE_WEIGHTS["district_crop_prior"] / (
 )
 
 
+PRIOR_SOURCES = {"district_crop_prior"}
+# The district prior describes which crop a cropped field grows. When the field evidence says the
+# field is not cropped at all, the prior has nothing to add, so it abstains instead of diluting that label.
+NON_CROP_LABELS = {"Bare Soil", "Water", "Non-Crop"}
+
+
 def _is_prior_only(active_sources: List[str]) -> bool:
     return bool(active_sources) and not any(source in FIELD_EVIDENCE_SOURCES for source in active_sources)
+
+
+def _leading_field_label(*signals: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Label with the most weighted votes among field-evidence sources (phenology, GEE RF)."""
+    votes: Dict[str, float] = defaultdict(float)
+    for signal in signals:
+        if not signal or signal.get("source") not in FIELD_EVIDENCE_SOURCES or not signal.get("label"):
+            continue
+        label = normalize_crop_name(signal["label"])
+        if label in ("Unknown", "Insufficient Data"):
+            continue
+        votes[label] += SOURCE_WEIGHTS[signal["source"]] * float(signal.get("confidence", 0.5))
+    return max(votes, key=votes.get) if votes else None
+
+
+def _prior_abstains(*signals: Optional[Dict[str, Any]]) -> bool:
+    return _leading_field_label(*signals) in NON_CROP_LABELS
 
 
 def _extract_gee_signal(geometry: Dict[str, Any], start_date: str, end_date: str) -> Optional[Dict[str, Any]]:
@@ -207,11 +230,15 @@ def _crop_votes(*signals: Optional[Dict[str, Any]]) -> Tuple[Dict[str, float], L
 
     A signal with a ``distribution`` (the district prior) spreads its weight over all labels
     by share; any other signal votes for its single label with weight x confidence.
+    The prior is skipped when the field evidence says Bare Soil, Water or Non-Crop.
     """
     votes: Dict[str, float] = defaultdict(float)
     active_sources: List[str] = []
+    prior_abstains = _prior_abstains(*signals)
     for signal in signals:
         if not signal or not signal.get("label"):
+            continue
+        if prior_abstains and signal.get("source") in PRIOR_SOURCES:
             continue
         label = normalize_crop_name(signal["label"])
         if label in ("Unknown", "Insufficient Data"):
@@ -425,6 +452,7 @@ class CropAnalysisService:
         )
         vote_shares = _vote_shares(phenology_signal, gee_signal, prior_signal)
         prior_only = _is_prior_only(active_sources)
+        prior_abstained = _prior_abstains(phenology_signal, gee_signal)
         normalized_crop = normalize_crop_name(crop_label)
 
         # 5. Detect growth stage
@@ -469,6 +497,7 @@ class CropAnalysisService:
                 "source": "fused",
                 "active_sources": active_sources,
                 "prior_only": prior_only,
+                "prior_abstained": prior_abstained,
                 "vote_shares": vote_shares,
                 "signals": {
                     "phenology": phenology_signal,
@@ -523,7 +552,10 @@ class CropAnalysisService:
                     "Sentinel-2 indices computed",
                     "Sentinel-1 SAR integrated" if s1_count else "Sentinel-1 SAR unavailable",
                     "Phenological trajectory evaluated",
-                    "District crop statistics prior applied (DES/UPAg)",
+                    (
+                        f"District crop statistics prior not applied: satellite shows {normalized_crop}"
+                        if prior_abstained else "District crop statistics prior applied (DES/UPAg)"
+                    ),
                     *(
                         ["No satellite crop signature: crop taken from district statistics only, confidence capped"]
                         if prior_only else []
