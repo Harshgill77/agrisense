@@ -15,6 +15,7 @@ import {
 import ApiService from "../services/api";
 import AppErrorBoundary from "../components/AppErrorBoundary";
 import LeafMark from "../components/LeafMark";
+import { analysisSeasonName } from "../utils/season";
 
 // Create context to share active Field ID across Dashboard / History
 interface FieldContextType {
@@ -93,8 +94,8 @@ const DashboardLayout: React.FC = () => {
   const [cropGrid, setCropGrid] = useState<any | null>(null);
   const [moistureGrid, setMoistureGrid] = useState<any | null>(null);
 
-  // Dynamic Season from OpenAI
-  const [currentSeason, setCurrentSeason] = useState<string>("Kharif Season 2026");
+  // Season the crop analysis covers (Jul–Oct Kharif, Nov–Jun Rabi); the backend confirms it
+  const [currentSeason, setCurrentSeason] = useState<string>(() => analysisSeasonName());
 
   useEffect(() => {
     ApiService.getCurrentSeason()
@@ -104,7 +105,7 @@ const DashboardLayout: React.FC = () => {
         }
       })
       .catch((err) => {
-        console.warn("Could not fetch current season from AI:", err);
+        console.warn("Could not fetch current season:", err);
       });
   }, []);
 

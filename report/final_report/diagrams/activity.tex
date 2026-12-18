@@ -1,0 +1,52 @@
+% Activity diagram with swimlanes: one full analysis
+\begin{tikzpicture}[act/.style={draw=cBlue!50, line width=0.55pt, rounded corners=7pt, fill=cBlueBg, align=center, text width=3.1cm, font=\sffamily\cardsub, inner sep=3.5pt, minimum height=0.72cm, softshadow},
+                    ext2/.style={act, draw=cAmber!60, fill=cAmberBg},
+                    bad/.style={act, draw=cRose!50, fill=cRoseBg},
+                    dc/.style={draw=cAmber!75, line width=0.55pt, diamond, aspect=2.0, fill=cAmberBg, align=center, font=\sffamily\fontsize{6.8}{7.5}\selectfont, inner sep=0.5pt, text width=1.55cm, softshadow},
+                    yn/.style={font=\sffamily\fontsize{6.6}{7}\selectfont, text=muted, inner sep=1pt}]
+  \def\xa{2.0}\def\xb{6.0}\def\xc{10.0}\def\xd{14.0}
+  % lanes
+  \foreach \x/\t/\c in {\xa/Farmer/cSlate, \xb/Web app/cBlue, \xc/Backend/cGreen, \xd/External services/cAmber} {
+    \fill[\c Bg] (\x-1.95,0.9) rectangle (\x+1.95,-15.1);
+    \draw[line] (\x-1.95,0.9) rectangle (\x+1.95,-15.1);
+    \node[pill, fill=\c] at (\x,0.55) {\t};
+  }
+  \fill[ink] (\xa,-0.15) circle (0.15);
+  \node[act] (a1) at (\xa,-0.95) {Log in};
+  \node[act] (a2) at (\xa,-2.05) {Draw or search the field};
+  \node[act] (b1) at (\xb,-2.05) {Send boundary for checks};
+  \node[act, fill=cGreenBg, draw=cGreen!55] (c1) at (\xc,-2.05) {Check shape and area};
+  \node[dc] (c2) at (\xc,-3.35) {Valid?};
+  \node[ext2] (d1) at (\xd,-4.65) {AI farmland check (OpenAI)};
+  \node[dc] (c3) at (\xc,-5.95) {Farmland?};
+  \node[bad] (b2) at (\xb,-4.65) {Show the problem};
+  \node[act, fill=cGreenBg, draw=cGreen!55] (c4) at (\xc,-7.2) {Save field, give field ID};
+  \node[act] (b3) at (\xb,-8.35) {Start crop step};
+  \node[act, fill=cGreenBg, draw=cGreen!55] (c5) at (\xc,-8.35) {Ask for season data};
+  \node[ext2] (d2) at (\xd,-8.35) {Earth Engine returns S2 + S1 series};
+  \node[dc] (c6) at (\xc,-9.65) {2 or more clear images?};
+  \node[bad] (b4) at (\xb,-9.65) {Show ``Insufficient Data''};
+  \node[act, fill=cGreenBg, draw=cGreen!55] (c7) at (\xc,-10.95) {Season rules, district share, confidence, stage};
+  \node[act] (b5) at (\xb,-10.95) {Show crop result};
+  \node[act] (a3) at (\xa,-12.15) {Click Next};
+  \node[act, fill=cGreenBg, draw=cGreen!55] (c8) at (\xc,-12.15) {Stress score and next steps};
+  \node[ext2] (d3) at (\xd,-12.15) {S2, S1, Landsat for last 120 days};
+  \node[act] (b6) at (\xb,-13.35) {Show stress map and advice};
+  \node[draw=ink, line width=0.8pt, circle, minimum size=0.36cm, inner sep=0] (end) at (\xa,-14.5) {}; \fill[ink] (end) circle (0.1);
+  \draw[ar] (\xa,-0.3) -- (a1); \draw[ar] (a1) -- (a2); \draw[ar] (a2) -- (b1); \draw[ar] (b1) -- (c1); \draw[ar] (c1) -- (c2);
+  \draw[ar] (c2.east) -| node[yn, pos=0.15, above] {yes} (d1.north);
+  \draw[ar] (c2.west) -| node[yn, pos=0.15, above] {no} (b2.north);
+  \draw[ar] (d1.south) |- (c3.east);
+  \draw[ar] (c3.west) -| node[yn, pos=0.2, above] {no} (b2.south);
+  \draw[ar] (b2.west) -| ([xshift=-0.6cm]a2.south);
+  \draw[ar] (c3) -- node[yn, right] {yes} (c4);
+  \draw[ar] (c4.west) -| (b3.north);
+  \draw[ar] (b3) -- (c5); \draw[ar] (c5) -- (d2);
+  \draw[ar] (d2.south) |- (c6.east);
+  \draw[ar] (c6) -- node[yn, above] {no} (b4);
+  \draw[ar] (b4.west) -| ([xshift=0.45cm]end.north);
+  \draw[ar] (c6) -- node[yn, right] {yes} (c7);
+  \draw[ar] (c7) -- (b5); \draw[ar] (b5.west) -| (a3.north); \draw[ar] (a3) -- (c8); \draw[ar] (c8) -- (d3);
+  \draw[ar] (c8.south) |- (b6.east);
+  \draw[ar] (b6.west) -| (end.north);
+\end{tikzpicture}

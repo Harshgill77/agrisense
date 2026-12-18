@@ -60,34 +60,18 @@ L.Icon.Default.mergeOptions({
     shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
 });
 
-const DEFAULT_CENTER: [number, number] = [30.9010, 75.8573]; // Ludhiana
-const DEFAULT_ZOOM = 15;
-const FIELD_PADDING: L.PointExpression = [50, 50];
-
-// Satellite tiles exist up to z18 for most of Punjab; zooming past that upscales
-// z18 instead of requesting tiles that don't exist.
-const TILE_PERF_PROPS = { maxNativeZoom: 18, maxZoom: 20, updateWhenZooming: false } as const;
-
-// Moves the map when search, GPS or a selected field changes the target.
-// It jumps instead of flying: an animated flyTo downloads satellite tiles for every
-// zoom level it passes through, which is what made the map slow.
+// Component to handle map actions (flyTo, fitBounds)
 const MapController: React.FC<{
     center: [number, number] | null;
     bounds: L.LatLngBoundsExpression | null;
 }> = ({ center, bounds }) => {
     const map = useMap();
-    const isFirstRun = useRef(true);
 
     useEffect(() => {
-        // The MapContainer already opened at the right view; don't move it again on mount
-        if (isFirstRun.current) {
-            isFirstRun.current = false;
-            return;
-        }
         if (bounds) {
-            map.fitBounds(bounds, { padding: FIELD_PADDING, maxZoom: 16, animate: false });
+            map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
         } else if (center) {
-            map.setView(center, Math.max(map.getZoom(), DEFAULT_ZOOM), { animate: false });
+            map.flyTo(center, 15, { animate: true });
         }
     }, [center, bounds, map]);
 
@@ -182,21 +166,8 @@ const AreaSelection: React.FC = () => {
         moistureGrid
     } = useFieldContext();
 
-    // Open the map straight at its final view (the saved field, or Ludhiana), so it
-    // doesn't first download tiles for one place and then jump somewhere else.
-    const [initialView] = useState<{ bounds?: L.LatLngBounds; center: [number, number] }>(() => {
-        const ring: number[][] | undefined = selectedFieldData?.geometry?.coordinates?.[0];
-        if (ring && ring.length > 2) {
-            return {
-                bounds: L.latLngBounds(ring.map((pt) => [pt[1], pt[0]] as [number, number])),
-                center: [selectedFieldData.latitude, selectedFieldData.longitude],
-            };
-        }
-        return { center: DEFAULT_CENTER };
-    });
-
     // Map settings
-    const [mapCenter, setMapCenter] = useState<[number, number]>(initialView.center);
+    const [mapCenter, setMapCenter] = useState<[number, number]>([30.9010, 75.8573]); // Default Ludhiana
     const [mapBounds, setMapBounds] = useState<L.LatLngBoundsExpression | null>(null);
     const [isSatellite, setIsSatellite] = useState<boolean>(true); // True = Satellite Imagery default
 
@@ -207,8 +178,6 @@ const AreaSelection: React.FC = () => {
     const [searchError, setSearchError] = useState<string | null>(null);
 
     const [gpsLocation, setGpsLocation] = useState<[number, number] | null>(null);
-    const [isLocating, setIsLocating] = useState(false);
-    const [gpsError, setGpsError] = useState<string | null>(null);
 
     // Validation/API Response State
     const [validationData, setValidationData] = useState<any | null>(null);
@@ -274,50 +243,28 @@ const AreaSelection: React.FC = () => {
     // Geolocation API handler
     const handleUseMyLocation = () => {
         if (!navigator.geolocation) {
-            setGpsError("This browser can't share your location. Search for your village instead.");
+            setValidationError("Geolocation is not supported by your browser.");
             return;
         }
 
-        setGpsError(null);
-        setIsLocating(true);
-
-        const onSuccess = (position: GeolocationPosition) => {
-            const { latitude, longitude } = position.coords;
-            const coords: [number, number] = [latitude, longitude];
-            setGpsLocation(coords);
-            setMapCenter(coords);
-            // Clean bounds so it flies to center
-            setMapBounds(null);
-            setIsLocating(false);
-        };
-
-        const onFinalError = (error: GeolocationPositionError) => {
-            setIsLocating(false);
-            if (error.code === error.PERMISSION_DENIED) {
-                setGpsError("Location access is blocked for this site. Allow it from the icon at the left of the address bar, then try again.");
-            } else if (error.code === error.TIMEOUT) {
-                setGpsError("Finding your location took too long. Try again, or search for your village instead.");
-            } else {
-                setGpsError("Your device couldn't find its location. On a Mac, turn on Location Services for your browser in System Settings → Privacy & Security → Location Services. Or search for your village instead.");
-            }
-        };
-
-        // Try precise GPS first. Laptops have no GPS chip, so if that fails or is slow,
-        // fall back to Wi-Fi/network location, which is what most computers can provide.
+        setValidationError(null);
         navigator.geolocation.getCurrentPosition(
-            onSuccess,
-            (error) => {
-                if (error.code === error.PERMISSION_DENIED) {
-                    onFinalError(error);
-                    return;
-                }
-                navigator.geolocation.getCurrentPosition(onSuccess, onFinalError, {
-                    enableHighAccuracy: false,
-                    timeout: 15000,
-                    maximumAge: 5 * 60 * 1000,
-                });
+            (position) => {
+                const { latitude, longitude } = position.coords;
+                const coords: [number, number] = [latitude, longitude];
+                setGpsLocation(coords);
+                setMapCenter(coords);
+                // Clean bounds so it flies to center
+                setMapBounds(null);
             },
-            { enableHighAccuracy: true, timeout: 7000, maximumAge: 60 * 1000 }
+            (error) => {
+                let msg = "Unable to retrieve your location.";
+                if (error.code === error.PERMISSION_DENIED) {
+                    msg = "Location permission denied by user.";
+                }
+                setValidationError(msg);
+            },
+            { enableHighAccuracy: true, timeout: 8000 }
         );
     };
 
@@ -486,11 +433,11 @@ const AreaSelection: React.FC = () => {
             {/* Title Banner */}
             <div className="dashboard-section-header select-area-header">
                 <h1 className="dashboard-section-title select-area-title">
-                    <MapPin size={32} />
-                    <span>Select your field</span>
+                    <MapPin size={22} />
+                    <span>Select Your Field Area</span>
                 </h1>
                 <p className="dashboard-section-subtitle select-area-subtitle">
-                    Search a village, use GPS, or draw the boundary with the map tools on the right.
+                    Search your location, use GPS, or use the drawing tools to define your farm boundary.
                 </p>
             </div>
 
@@ -525,9 +472,9 @@ const AreaSelection: React.FC = () => {
                 {/* COLUMN 1: FIELD SEARCH & LOCATION SELECTION PANEL */}
                 <div className="field-search-panel">
                     <div>
-                        <h3 className="field-search-title">Find location</h3>
+                        <h3 className="field-search-title">Select Your Field</h3>
                         <p className="field-search-subtitle">
-                            Search a place or use your GPS position
+                            Search location or drop a pin on map
                         </p>
                     </div>
 
@@ -571,17 +518,10 @@ const AreaSelection: React.FC = () => {
                     <button
                         onClick={handleUseMyLocation}
                         className="gps-btn"
-                        disabled={isLocating}
                     >
-                        {isLocating ? <Loader2 size={14} className="animate-spin" /> : <Navigation size={14} />}
-                        <span>{isLocating ? "Finding your location…" : "Use My Location (GPS)"}</span>
+                        <Navigation size={14} />
+                        <span>Use My Location (GPS)</span>
                     </button>
-
-                    {gpsError && (
-                        <span role="alert" style={{ fontSize: "12px", lineHeight: 1.45, color: "var(--color-danger)" }}>{gpsError}</span>
-                    )}
-
-                    <hr style={{ border: 0, borderTop: "1px solid var(--border-color)" }} />
 
                     {/* Selected Address Display */}
                     <div className="location-display">
@@ -631,11 +571,8 @@ const AreaSelection: React.FC = () => {
                 <div className="map-container">
                     <div className="map-wrapper">
                         <MapContainer
-                            // react-leaflet ignores `bounds` when center+zoom are given, so pass one or the other
-                            {...(initialView.bounds
-                                ? { bounds: initialView.bounds, boundsOptions: { padding: FIELD_PADDING, maxZoom: 16 } }
-                                : { center: initialView.center, zoom: DEFAULT_ZOOM })}
-                            maxZoom={20}
+                            center={mapCenter}
+                            zoom={14}
                             className="map-leaflet"
                             ref={(ref) => { if (ref) mapRef.current = ref; }}
                         >
@@ -644,14 +581,11 @@ const AreaSelection: React.FC = () => {
                                 <TileLayer
                                     attribution="Esri, DigitalGlobe, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, and the GIS User Community"
                                     url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-                                    {...TILE_PERF_PROPS}
                                 />
                             ) : (
                                 <TileLayer
                                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                                    maxZoom={19}
-                                    updateWhenZooming={false}
                                 />
                             )}
 
@@ -699,7 +633,7 @@ const AreaSelection: React.FC = () => {
                                     }}
                                     pointToLayer={(feature: any, latlng: L.LatLng) => {
                                         const fillColor = getCropOverlayColor(feature?.properties?.crop);
-                                        
+
                                         return L.circle(latlng, {
                                             radius: 5,
                                             color: fillColor,
@@ -727,7 +661,7 @@ const AreaSelection: React.FC = () => {
                                     }}
                                     pointToLayer={(feature: any, latlng: L.LatLng) => {
                                         const fillColor = getStressOverlayColor(feature?.properties?.stress_class);
-                                        
+
                                         return L.circle(latlng, {
                                             radius: 5,
                                             color: fillColor,
@@ -782,9 +716,9 @@ const AreaSelection: React.FC = () => {
                 <div className="field-details-panel">
                     {/* Header Details */}
                     <div>
-                        <h3 className="field-details-title">Field details</h3>
+                        <h3 className="field-details-title">Field Details</h3>
                         <p className="field-details-subtitle">
-                            Calculated from the boundary you draw
+                            Geometric boundaries properties
                         </p>
                     </div>
 
@@ -826,8 +760,6 @@ const AreaSelection: React.FC = () => {
                             </span>
                         </div>
                     </div>
-
-                    <hr style={{ border: 0, borderTop: "1px solid var(--border-color)" }} />
 
                     {/* Validation Summary checklist */}
                     <div className="validation-checklist">
@@ -878,9 +810,22 @@ const AreaSelection: React.FC = () => {
                         </div>
 
                         {/* Validation Badge */}
-                        <div className={`field-status ${validationData?.valid ? "field-status--ready" : ""}`}>
+                        <div
+                            style={{
+                                marginTop: "8px",
+                                padding: "8px 12px",
+                                borderRadius: "6px",
+                                backgroundColor: validationData?.valid ? "#ecfdf5" : "#f1f5f9",
+                                color: validationData?.valid ? "#065f46" : "var(--text-muted)",
+                                fontSize: "12px",
+                                fontWeight: 600,
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "8px"
+                            }}
+                        >
                             <Info size={14} />
-                            <span>{isValidating ? "Validating field boundary…" : validationData?.valid ? "Ready for analysis" : "Draw a boundary to validate"}</span>
+                            <span>Status: {isValidating ? "Validating field boundary..." : validationData?.valid ? "Ready for Analysis" : "Draw boundary to validate"}</span>
                         </div>
                     </div>
                 </div>
@@ -982,7 +927,7 @@ const AreaSelection: React.FC = () => {
                     </div>
                 </div>
             )}
-            
+
         </div>
     );
 };

@@ -12,9 +12,11 @@ export function mapCropAnalysisToClassificationData(response: any) {
     : Object.keys(allProbabilities);
 
   const activeSources = response?.cropPrediction?.active_sources || [];
-  const decisionPolicy = activeSources.length
-    ? "Crop identified by comparing field reference samples with satellite vegetation, moisture, and radar patterns, then cross-checking the result against independent regional observations."
-    : "Crop identification is based on satellite vegetation and moisture patterns, supported by field reference data.";
+  // The backend explains what the confidence number means (an estimate, not a measured accuracy)
+  const decisionPolicy = response?.cropPrediction?.confidence_basis
+    || (activeSources.length
+      ? "Crop identified from the field's satellite greenness and radar pattern over the season, cross-checked with official district crop statistics."
+      : "Crop identification is based on satellite vegetation and moisture patterns.");
 
   return {
     crop: response?.cropPrediction?.label ?? null,

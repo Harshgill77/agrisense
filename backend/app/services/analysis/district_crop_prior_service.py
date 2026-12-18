@@ -135,6 +135,11 @@ class DistrictCropPriorService:
                     "season_basis": season_basis, "status": "unavailable", "message": str(exc)}
 
         district = lookup["district"]
+        if lookup.get("method") == "outside_punjab_districts":
+            # Punjab's crop statistics say nothing about a field in Rajasthan or Haryana: no vote.
+            return {"label": "Unknown", "confidence": 0.0, "source": cls.SOURCE, "season": season,
+                    "season_basis": season_basis, "status": "outside_punjab", "district_lookup": lookup,
+                    "message": "Field is outside Punjab, so Punjab district crop statistics are not used."}
         level = "district"
         entry = priors["districts"].get(district or "", {}).get(season)
         if entry is None:

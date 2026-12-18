@@ -1,0 +1,23 @@
+\begin{tikzpicture}[yscale=0.055, xscale=1]
+  % axes and grid
+  \foreach \y in {0,20,40,60,80,100} {
+    \draw[gray!30, line width=0.3pt] (-0.4,\y) -- (11.6,\y);
+    \node[font=\sffamily\scriptsize, anchor=east] at (-0.45,\y) {\y};
+  }
+  \draw[line width=0.6pt] (-0.4,0) -- (11.6,0);
+  \draw[line width=0.6pt] (-0.4,0) -- (-0.4,104);
+  \node[font=\sffamily\footnotesize, rotate=90] at (-1.4,50) {Share of cropland (\%)};
+
+  \foreach \x/\name/\p/\o in {0.6/Paddy/82.3/88.7, 2.9/Cotton/2.7/5.8, 5.2/Maize/8.6/2.5, 7.5/Sugarcane/4.1/2.5, 9.8/Other crop/0.0/0.5} {
+    \fill[boxfill!40!blue!45, draw=black, line width=0.4pt] (\x-0.75,0) rectangle (\x,\p);
+    \fill[extfill!60!orange!55, draw=black, line width=0.4pt] (\x,0) rectangle (\x+0.75,\o);
+    \node[font=\sffamily\scriptsize, above] at (\x-0.375,\p) {\p};
+    \node[font=\sffamily\scriptsize, above] at (\x+0.375,\o) {\o};
+    \node[font=\sffamily\footnotesize, below] at (\x,-1) {\name};
+  }
+  % legend
+  \fill[boxfill!40!blue!45, draw=black, line width=0.4pt] (6.4,94) rectangle (6.8,100);
+  \node[font=\sffamily\footnotesize, anchor=west] at (6.85,97) {AgriSense prediction};
+  \fill[extfill!60!orange!55, draw=black, line width=0.4pt] (6.4,84) rectangle (6.8,90);
+  \node[font=\sffamily\footnotesize, anchor=west] at (6.85,87) {Official statistics};
+\end{tikzpicture}

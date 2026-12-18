@@ -32,9 +32,11 @@ interface MoistureDataProps {
     }>;
     data_quality: string;
   };
+  /** The crop's current growth stage from the crop step, shown next to the latest month. */
+  currentStage?: string;
 }
 
-const MoistureStress: React.FC<MoistureDataProps> = ({ data }) => {
+const MoistureStress: React.FC<MoistureDataProps> = ({ data, currentStage }) => {
   const { setMapOverlayMode, setMoistureGrid, selectedFieldData } = useFieldContext();
   const hasStressMap = Boolean(data?.stress_map?.features?.length);
 
@@ -64,14 +66,31 @@ const MoistureStress: React.FC<MoistureDataProps> = ({ data }) => {
     { label: "Severe Stress", color: "#ef4444" }
   ];
 
-  // Group stress by growth stages (derived from historical trend intervals)
-  // Let's create an illustrative table of historical stress by stage based on actual observations
-  const stagesStress = [
-    { stage: "Sowing", status: "No Stress", color: "#3b82f6" },
-    { stage: "Seedling", status: "Low Stress", color: "#22c55e" },
-    { stage: "Tillering", status: "Low Stress", color: "#22c55e" },
-    { stage: "Flowering (Current)", status: data.stress_level, color: getStressColor(data.stress_level) }
-  ];
+  // Average stress per month from the real stress time series (last 120 days). This used to be a fixed
+  // made-up list ("Sowing, Seedling, Tillering, Flowering (Current)") that ignored the crop and its stage.
+  const stressClass = (score: number) =>
+    score < 20 ? "No Stress" : score < 40 ? "Low Stress" : score < 60 ? "Moderate Stress" : score < 80 ? "High Stress" : "Severe Stress";
+  const monthlyStress = React.useMemo(() => {
+    const byMonth = new Map<string, number[]>();
+    for (const point of data.stress_time_series || []) {
+      if (!point?.date || typeof point.stress_score !== "number") continue;
+      const key = point.date.slice(0, 7);
+      byMonth.set(key, [...(byMonth.get(key) || []), point.stress_score]);
+    }
+    const months = [...byMonth.keys()].sort().slice(-4);
+    return months.map((key, i) => {
+      const scores = byMonth.get(key) || [];
+      const avg = scores.reduce((sum, s) => sum + s, 0) / scores.length;
+      const isNow = i === months.length - 1;
+      const name = new Date(`${key}-01T00:00:00`).toLocaleString("en-GB", { month: "short", year: "numeric" });
+      const status = isNow ? data.stress_level : stressClass(avg);
+      return {
+        label: isNow ? `${name} · now${currentStage ? ` (${currentStage})` : ""}` : name,
+        status,
+        color: getStressColor(status),
+      };
+    });
+  }, [data.stress_time_series, data.stress_level, currentStage]);
 
   return (
     <div className="moisture-stress-section">
@@ -210,12 +229,17 @@ const MoistureStress: React.FC<MoistureDataProps> = ({ data }) => {
 
         {/* Stress by Growth Stage table */}
         <div className="info-card info-card-large">
-          <h3 className="chart-title">Stress by growth stage</h3>
-          
+          <h3 className="chart-title">Stress by month</h3>
+
           <div className="growth-stage-stress-table">
-            {stagesStress.map((item, i) => (
-              <div key={i} className="growth-stage-item-row">
-                <span className="growth-stage-item-name">{item.stage}</span>
+            {monthlyStress.length === 0 && (
+              <div className="growth-stage-item-row">
+                <span className="growth-stage-item-name">No stress history yet</span>
+              </div>
+            )}
+            {monthlyStress.map((item) => (
+              <div key={item.label} className="growth-stage-item-row">
+                <span className="growth-stage-item-name">{item.label}</span>
                 <span className="growth-stage-item-status" style={{ color: item.color }}>{item.status}</span>
               </div>
             ))}

@@ -192,7 +192,13 @@ class ApiService {
     return this.handleResponse(res);
   }
 
-  static async analyzeMoistureStage(fieldId: string, geometry: any, cropPrediction: string, growthStage: string): Promise<any> {
+  static async analyzeMoistureStage(
+    fieldId: string,
+    geometry: any,
+    cropPrediction: string,
+    growthStage: string,
+    cropContext?: Record<string, unknown>,
+  ): Promise<any> {
     const res = await fetch(`${API_BASE_URL}/analysis/moisture`, {
       method: "POST",
       headers: this.getHeaders(),
@@ -201,6 +207,8 @@ class ApiService {
         geometry,
         crop_prediction: cropPrediction,
         growth_stage: growthStage,
+        // Used by the backend to build the recommended next steps.
+        crop_context: cropContext,
       }),
     });
     return this.handleResponse(res);

@@ -57,6 +57,14 @@ const CALENDAR: Record<SeasonType, { start: [number, number]; end: [number, numb
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/** Season the crop analysis covers today, same rule as the backend: Jul–Oct Kharif, Nov–Jun Rabi. */
+export function analysisSeasonName(today: Date = new Date()): string {
+  const y = today.getFullYear();
+  const m = today.getMonth();
+  if (m >= 6 && m <= 9) return `Kharif Season ${y}`;
+  return m >= 10 ? `Rabi Season ${y}-${y + 1}` : `Rabi Season ${y - 1}-${y}`;
+}
+
 function inferType(text: string | undefined, today: Date): SeasonType {
   const t = (text || "").toLowerCase();
   if (t.includes("rabi")) return "Rabi";

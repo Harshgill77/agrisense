@@ -86,7 +86,7 @@ const CropClassification: React.FC<CropDataProps> = ({ data }) => {
           <span>Crop classification</span>
         </h2>
         <p className="dashboard-section-subtitle">
-          Detected crop, growth stage and vegetation signals from this season's satellite imagery (Kharif from 1 May, Rabi from 15 October).
+          Detected crop, growth stage and vegetation signals from this season's satellite imagery (Kharif from 1 May; Rabi from 15 October, or from 1 May in November–December so a crop still standing is recognised).
         </p>
       </div>
 

@@ -1,0 +1,20 @@
+% Database schema (ER diagram in table form)
+\begin{tikzpicture}
+  \dbtable{u}{2.45,0}{cIndigo}{ic-user}{users}{id/PK/id/integer, name/-/name/string, email/UQ/email/string, pw/-/password\_hash/string, ca/-/created\_at/datetime, ua/-/updated\_at/datetime}{ua}
+  \dbtable{f}{8.0,0}{cGreen}{ic-map}{fields}{id/PK/id/integer, fid/UQ/field\_id/string, uid/FK/user\_id/integer, geom/-/geometry/polygon, cen/-/centroid/point, am/-/area\_m2/float, ah/-/area\_hectares/float, aa/-/area\_acres/float, pm/-/perimeter\_m/float, lat/-/latitude/float, lon/-/longitude/float, vil/-/village/string, dis/-/district/string, st/-/state/string, co/-/country/string, pc/-/postal\_code/string, ca/-/created\_at/datetime, ua/-/updated\_at/datetime}{ua}
+  \dbtable{a}{13.55,0}{cViolet}{ic-chart}{analysis\_results}{id/PK/id/integer, fid/FK/field\_id/string, sd/-/start\_date/string, ed/-/end\_date/string, crop/-/crop/string, cc/-/crop\_confidence/float, gs/-/growth\_stage/string, gsc/-/growth\_stage\_confidence/float, sow/-/sowing\_date/string, dss/-/days\_since\_sowing/integer, ss/-/stress\_score/float, sc/-/stress\_class/string, dq/-/data\_quality/string, mv/-/model\_version/string, cm/-/classification\_map/JSON, sm/-/stress\_map/JSON, ts/-/time\_series/JSON, sts/-/stress\_time\_series/JSON, ca/-/created\_at/datetime}{ca}
+  % relations
+  \draw[line width=0.7pt, draw=ink2, rounded corners=4pt] (u-id.east) -- ++(0.28,0) |- (f-uid.west);
+  \onebar{(u-id.east)}{1} \crowfoot{(f-uid.west)}{-1}
+  \node[lb, above] at ($(u-id.east)+(0.2,0)$) {1};
+  \node[lb, above] at ($(f-uid.west)+(-0.2,0.05)$) {N};
+  \draw[line width=0.7pt, draw=ink2, rounded corners=4pt] (f-fid.east) -- ++(0.28,0) |- (a-fid.west);
+  \onebar{(f-fid.east)}{1} \crowfoot{(a-fid.west)}{-1}
+  \node[lb, above] at ($(f-fid.east)+(0.2,0)$) {1};
+  \node[lb, above] at ($(a-fid.west)+(-0.2,0.05)$) {N};
+  \node[lb, align=left, anchor=north west, text=muted] at ($(u.south west)+(0,-0.35)$) {One user owns many fields.\\One field has many analysis results.\\Deleting a user or field also deletes\\its rows below it (ON DELETE CASCADE).};
+  % legend
+  \node[bdg PK] (l1) at ($(u.south west)+(0.3,-2.2)$) {PK}; \node[lb, anchor=west] at (l1.east) {primary key};
+  \node[bdg FK] (l2) at ($(l1)+(0,-0.42)$) {FK}; \node[lb, anchor=west] at (l2.east) {foreign key};
+  \node[bdg UQ] (l3) at ($(l2)+(0,-0.42)$) {UQ}; \node[lb, anchor=west] at (l3.east) {unique};
+\end{tikzpicture}

@@ -1,0 +1,51 @@
+\begin{tikzpicture}[actorbox/.style={draw, fill=boxfill, align=center, text width=2.3cm, minimum height=0.8cm, font=\sffamily\footnotesize\bfseries},
+                    msg/.style={-{Latex[length=2mm]}, line width=0.55pt},
+                    ret/.style={-{Latex[length=2mm]}, line width=0.5pt, dashed},
+                    m/.style={font=\sffamily\scriptsize, above, inner sep=1.5pt, align=center},
+                    steplbl/.style={font=\sffamily\scriptsize\bfseries, anchor=south west, inner sep=1pt, text=black!75}]
+  \def\xU{0}\def\xF{3.2}\def\xB{7.4}\def\xG{11.6}\def\xO{14.8}
+  \node[actorbox, text width=1.8cm] (U) at (\xU,0) {Farmer};
+  \node[actorbox] (F) at (\xF,0) {React app};
+  \node[actorbox] (B) at (\xB,0) {FastAPI backend};
+  \node[actorbox] (G) at (\xG,0) {Google Earth Engine};
+  \node[actorbox, text width=1.9cm] (O) at (\xO,0) {Open-Meteo};
+  \foreach \x in {\xU,\xF,\xB,\xG,\xO} \draw[dashed, gray] (\x,-0.4) -- (\x,-14.4);
+
+  % activation bars
+  \fill[boxfill, draw=black, line width=0.4pt] (\xB-0.1,-1.8) rectangle (\xB+0.1,-6.5);
+  \fill[boxfill, draw=black, line width=0.4pt] (\xB-0.1,-8.4) rectangle (\xB+0.1,-12.2);
+
+  % ---- crop step ----
+  \draw[gray!60] (-1.0,-0.75) -- (16.0,-0.75);
+  \node[steplbl] at (-1.0,-0.75) {Step 2: crop};
+  \draw[msg] (\xU,-1.25) -- node[m] {open crop page} (\xF,-1.25);
+  \draw[msg] (\xF,-1.8) -- node[m] {POST /api/analysis/crop\\(field\_id, geometry)} (\xB-0.1,-1.8);
+  \draw[msg] (\xB+0.1,-2.5) -- node[m] {Sentinel-2 series for season} (\xG,-2.5);
+  \draw[ret] (\xG,-3.1) -- node[m] {NDVI, NDWI, NDMI \dots\ per date} (\xB+0.1,-3.1);
+  \draw[msg] (\xB+0.1,-3.7) -- node[m] {Sentinel-1 series} (\xG,-3.7);
+  \draw[ret] (\xG,-4.3) -- node[m] {VV, VH per date} (\xB+0.1,-4.3);
+  \draw[msg] (\xB+0.1,-4.85) -- ++(0.6,0) -- ++(0,-0.5) -- (\xB+0.1,-5.35);
+  \node[font=\sffamily\scriptsize, anchor=west, align=left] at (\xB+0.8,-5.1) {season rules, district prior,\\confidence, growth stage};
+  \draw[ret] (\xB-0.1,-6.5) -- node[m] {crop, confidence, stage, map} (\xF,-6.5);
+  \draw[ret] (\xF,-7.0) -- node[m] {show crop result} (\xU,-7.0);
+
+  % ---- moisture step ----
+  \draw[gray!60] (-1.0,-7.45) -- (16.0,-7.45);
+  \node[steplbl] at (-1.0,-7.45) {Step 3: moisture};
+  \draw[msg] (\xU,-7.9) -- node[m] {click Next} (\xF,-7.9);
+  \draw[msg] (\xF,-8.4) -- node[m] {POST /api/analysis/moisture\\(crop, stage, crop\_context)} (\xB-0.1,-8.4);
+  \draw[msg] (\xB+0.1,-9.1) -- node[m] {S2, S1 and Landsat (in parallel)} (\xG,-9.1);
+  \draw[ret] (\xG,-9.7) -- node[m] {NDMI, NDWI, VV/VH, LST} (\xB+0.1,-9.7);
+  \draw[msg] (\xB+0.1,-10.25) -- ++(0.6,0) -- ++(0,-0.5) -- (\xB+0.1,-10.75);
+  \node[font=\sffamily\scriptsize, anchor=west, align=left] at (\xB+0.8,-10.5) {stress score, class,\\stress map, next steps};
+  \draw[ret] (\xB-0.1,-12.2) -- node[m] {score, class, map, recommendations} (\xF,-12.2);
+  \draw[ret] (\xF,-12.7) -- node[m] {show moisture result} (\xU,-12.7);
+
+  % ---- weather ----
+  \draw[gray!60] (-1.0,-13.15) -- (16.0,-13.15);
+  \node[steplbl] at (-1.0,-13.15) {Weather page};
+  \draw[msg] (\xF,-13.6) -- node[m] {GET /api/weather/forecast} (\xB,-13.6);
+  \draw[msg] (\xB,-13.6) -- node[m] {latitude, longitude} (\xO,-13.6);
+  \draw[ret] (\xO,-14.2) -- node[m] {10-day forecast} (\xB,-14.2);
+  \draw[ret] (\xB,-14.2) -- node[m] {forecast + irrigation outlook} (\xF,-14.2);
+\end{tikzpicture}

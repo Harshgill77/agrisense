@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
 import { MapContainer, Polygon, TileLayer, GeoJSON, useMap } from "react-leaflet";
+import MapAutoResize from "./MapAutoResize";
 import "leaflet/dist/leaflet.css";
 
 interface ResultMapProps {
@@ -105,6 +106,7 @@ const ResultMap: React.FC<ResultMapProps> = ({ geometry, overlay, mode, stressLe
           zoomControl={false}
         >
           <FitFieldBounds bounds={bounds} />
+          <MapAutoResize />
           <TileLayer
             attribution="&copy; Esri"
             url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"

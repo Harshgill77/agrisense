@@ -1,0 +1,21 @@
+% Backend layers (FastAPI project structure)
+\begin{tikzpicture}[mod/.style={minichip, font=\ttfamily\fontsize{7}{8}\selectfont},
+                    band/.style={rounded corners=6pt, line width=0.6pt, minimum width=12.9cm, minimum height=1.25cm},
+                    tag/.style={rounded corners=4pt, fill=#1, text=white, font=\sffamily\bfseries\scriptsize, align=center, minimum width=2.4cm, minimum height=1.25cm, text width=2.3cm}]
+  \foreach \y/\c/\t/\s in {0/cGreen/API routes/app\slash api, -1.55/cBlue/Schemas/app\slash schemas, -3.1/cSky/Services/app\slash services, -4.65/cViolet/Models + DB/app\slash models, -6.2/cSlate/Core + utils/app\slash core + utils} {
+    \node[band, fill=\c Bg, draw=\c!40] at (7.85,\y) {};
+    \node[tag=\c] at (0.0,\y) {\t\\[1pt]{\fontsize{6.5}{7}\selectfont\mdseries\ttfamily \s}};
+  }
+  \node[mod, anchor=west] (a1) at (1.65,0) {auth.py}; \node[mod, right=0.12cm of a1] (a2) {fields.py}; \node[mod, right=0.12cm of a2] (a3) {analysis\_routes.py}; \node[mod, right=0.12cm of a3] (a4) {weather.py}; \node[mod, right=0.12cm of a4] (a5) {bhoonidhi.py};
+  \node[mod, anchor=west] (b1) at (1.65,-1.55) {auth.py}; \node[mod, right=0.12cm of b1] (b2) {field.py}; \node[mod, right=0.12cm of b2] (b3) {analysis.py}; \node[mod, right=0.12cm of b3] (b4) {weather.py};
+  \node[font=\sffamily\cardsub, text=muted, right=0.25cm of b4] {Pydantic request / response models};
+  \node[mod, anchor=west] (c1) at (1.65,-2.82) {analysis/}; \node[mod, right=0.12cm of c1] (c2) {crop/}; \node[mod, right=0.12cm of c2] (c3) {moisture/}; \node[mod, right=0.12cm of c3] (c4) {gee/}; \node[mod, right=0.12cm of c4] (c5) {bhoonidhi/};
+  \node[mod, anchor=west] (c6) at (1.65,-3.38) {field\_validation\_service.py}; \node[mod, right=0.12cm of c6] (c7) {field\_ai\_verification\_service.py}; \node[mod, right=0.12cm of c7] (c8) {weather\_service.py};
+  \node[mod, anchor=west] (d1) at (1.65,-4.65) {user.py}; \node[mod, right=0.12cm of d1] (d2) {field.py}; \node[mod, right=0.12cm of d2] (d3) {analysis.py}; \node[mod, right=0.12cm of d3] (d4) {core/database.py};
+  \node[font=\sffamily\cardsub, text=muted, right=0.25cm of d4] {SQLAlchemy tables};
+  \node[mod, anchor=west] (e1) at (1.65,-6.2) {config.py}; \node[mod, right=0.12cm of e1] (e2) {security.py}; \node[mod, right=0.12cm of e2] (e3) {analysis\_window.py};
+  \node[font=\sffamily\cardsub, text=muted, right=0.25cm of e3] {settings, JWT + bcrypt, season dates};
+  % arrows on the right showing call direction
+  \foreach \y in {0,-1.55,-3.1,-4.65} \draw[flow] (14.6,\y-0.3) -- (14.6,\y-1.25);
+  \node[font=\sffamily\scriptsize, text=muted, rotate=90] at (15.15,-2.4) {each layer calls only the layer below};
+\end{tikzpicture}

@@ -1,0 +1,46 @@
+% Predicted vs official paddy share per district
+\begin{tikzpicture}[font=\sffamily]
+\draw[line, line width=0.4pt] (0,0) -- (0,7) (0,0) -- (7,0);
+\node[font=\sffamily\cardsub, text=muted, below] at (0,0) {0}; \node[font=\sffamily\cardsub, text=muted, left] at (0,0) {0};
+\draw[line, line width=0.4pt] (1.4,0) -- (1.4,7) (0,1.4) -- (7,1.4);
+\node[font=\sffamily\cardsub, text=muted, below] at (1.4,0) {20}; \node[font=\sffamily\cardsub, text=muted, left] at (0,1.4) {20};
+\draw[line, line width=0.4pt] (2.8,0) -- (2.8,7) (0,2.8) -- (7,2.8);
+\node[font=\sffamily\cardsub, text=muted, below] at (2.8,0) {40}; \node[font=\sffamily\cardsub, text=muted, left] at (0,2.8) {40};
+\draw[line, line width=0.4pt] (4.2,0) -- (4.2,7) (0,4.2) -- (7,4.2);
+\node[font=\sffamily\cardsub, text=muted, below] at (4.2,0) {60}; \node[font=\sffamily\cardsub, text=muted, left] at (0,4.2) {60};
+\draw[line, line width=0.4pt] (5.6,0) -- (5.6,7) (0,5.6) -- (7,5.6);
+\node[font=\sffamily\cardsub, text=muted, below] at (5.6,0) {80}; \node[font=\sffamily\cardsub, text=muted, left] at (0,5.6) {80};
+\draw[line, line width=0.4pt] (7,0) -- (7,7) (0,7) -- (7,7);
+\node[font=\sffamily\cardsub, text=muted, below] at (7,0) {100}; \node[font=\sffamily\cardsub, text=muted, left] at (0,7) {100};
+\draw[ink2, line width=0.6pt] (0,0) rectangle (7,7);
+\draw[cGreen!60!black, dashed, line width=0.7pt] (0,0) -- (7,7) node[pos=0.22, below, sloped, font=\sffamily\cardsub, text=muted] {perfect match};
+\fill[cGreen, draw=white, line width=0.5pt] (6.706,6.3) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (6.867,7) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (5.376,5.6) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (6.916,7) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (6.804,7) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (4.018,4.9) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (6.972,7) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (6.202,6.3) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (3.682,3.5) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (6.468,5.6) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (6.734,7) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (6.902,6.3) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (5.362,7) circle (0.1);
+\node[anchor=west, font=\sffamily\cardsub, text=ink2] at (5.512,7) {Mansa};
+\fill[cGreen, draw=white, line width=0.5pt] (6.979,7) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (4.977,2.1) circle (0.1);
+\node[anchor=east, font=\sffamily\cardsub, text=ink2] at (4.827,2.1) {Pathankot};
+\fill[cGreen, draw=white, line width=0.5pt] (6.937,7) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (4.494,2.8) circle (0.1);
+\node[anchor=east, font=\sffamily\cardsub, text=ink2] at (4.344,2.8) {Rupnagar};
+\fill[cGreen, draw=white, line width=0.5pt] (6.02,4.2) circle (0.1);
+\node[anchor=east, font=\sffamily\cardsub, text=ink2] at (5.87,4.2) {SAS Nagar (Mohali)};
+\fill[cGreen, draw=white, line width=0.5pt] (6.916,6.3) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (5.936,4.9) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (6.132,4.9) circle (0.1);
+\fill[cGreen, draw=white, line width=0.5pt] (6.951,7) circle (0.1);
+\node[font=\sffamily\cardsub, text=ink2, below=0.45cm] at (3.5,0) {Official paddy share (\%)};
+\node[font=\sffamily\cardsub, text=ink2, rotate=90] at (-0.95,3.5) {AgriSense paddy share (\%)};
+\node[draw=line, fill=white, rounded corners=3pt, align=left, anchor=north west, font=\sffamily\cardsub, inner sep=4pt] at (0.25,6.75) {\textbf{22 districts}\\Correlation $r$ = 0.77\\Mean error = 9.7 points};
+\end{tikzpicture}

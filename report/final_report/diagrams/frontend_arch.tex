@@ -1,0 +1,40 @@
+% Frontend (React) architecture: routing -> pages -> components -> services
+\begin{tikzpicture}[r/.style={minichip, font=\ttfamily\fontsize{7}{8}\selectfont},
+                    p/.style={minichip, font=\sffamily\cardsub, minimum width=2.85cm},
+                    c/.style={minichip, font=\sffamily\cardsub, minimum width=4.6cm, align=left, text width=4.4cm},
+                    sublbl/.style={font=\sffamily\bfseries\scriptsize, text=muted, anchor=west, inner sep=0pt}]
+  % routing
+  \node[sublbl] at (0,0.45) {Public};
+  \node[r, anchor=west] (r1) at (0,0) {/}; \node[r, right=0.12cm of r1] (r2) {/login}; \node[r, right=0.12cm of r2] (r3) {/register};
+  \node[sublbl] at (4.0,0.45) {Protected: DashboardLayout + login check};
+  \node[r, anchor=west] (q1) at (4.0,0) {/home};
+  \node[r, right=0.12cm of q1] (q2) {/area-selection}; \node[r, right=0.12cm of q2] (q3) {/crop-analysis}; \node[r, right=0.12cm of q3] (q4) {/moisture-analysis};
+  \node[r, anchor=west] (q5) at (4.0,-0.6) {/weather}; \node[r, right=0.12cm of q5] (q6) {/history}; \node[r, right=0.12cm of q6] (q7) {/settings};
+  \zone[inner ysep=0.42cm]{z1}{(0,0.6)(r1)(q4)(q7)(15.8,0)}{cIndigo}{ROUTING · REACT ROUTER}
+  % pages
+  \foreach \t [count=\i from 0] in {Landing, Login, Register, Home, Area Selection} \node[p] (pa\i) at ({1.425+3.1*\i},-2.25) {\t};
+  \foreach \t [count=\i from 0] in {Crop Analysis, Moisture Analysis, Weather, History, Settings} \node[p] (pb\i) at ({1.425+3.1*\i},-2.85) {\t};
+  \zone[inner ysep=0.42cm]{z2}{(pa0)(pb4)(0,-2.25)(15.8,-2.25)}{cBlue}{PAGES · src/pages}
+  % components
+  \node[c] (c1) at (2.3,-4.5) {\textbf{ResultMap} -- Leaflet map layers};
+  \node[c] (c2) at (7.9,-4.5) {\textbf{StageNavigation} -- step 1 $\rightarrow$ 2 $\rightarrow$ 3};
+  \node[c] (c3) at (13.5,-4.5) {\textbf{AnalysisProgressCard} -- progress};
+  \node[c] (c4) at (2.3,-5.1) {\textbf{FieldRecommendations} -- advice};
+  \node[c] (c5) at (7.9,-5.1) {\textbf{Weather panels} -- 13 small panels};
+  \node[c] (c6) at (13.5,-5.1) {\textbf{AppErrorBoundary} -- errors};
+  \zone[inner ysep=0.42cm]{z3}{(c1)(c6)(0,-4.5)(15.8,-4.5)}{cSky}{COMPONENTS · src/components}
+  % services
+  \node[c] (s1) at (2.3,-6.75) {\textbf{api.ts} -- fetch calls, adds JWT};
+  \node[c] (s2) at (7.9,-6.75) {\textbf{analysisCache.ts} -- cache (v4)};
+  \node[c] (s3) at (13.5,-6.75) {\textbf{analysisMappers.ts} -- API $\rightarrow$ UI};
+  \node[c] (s4) at (2.3,-7.35) {\textbf{season.ts} -- Kharif / Rabi label};
+  \node[c] (s5) at (7.9,-7.35) {\textbf{analysisStages.ts} -- step names};
+  \node[c] (s6) at (13.5,-7.35) {\textbf{chartTheme.ts} -- chart colours};
+  \zone[inner ysep=0.42cm]{z4}{(s1)(s6)(0,-6.75)(15.8,-6.75)}{cTeal}{SERVICES AND UTILITIES · src/services · src/utils}
+  % outside
+  \svc[5.0cm]{api}{3.2,-9.35}{ic-server}{cGreen}{FastAPI backend}{http://localhost:8000/api}
+  \svc[5.0cm]{ls}{12.6,-9.35}{ic-db}{cSlate}{Browser storage}{JWT token and cached results}
+  \foreach \a/\b in {z1/z2,z2/z3,z3/z4} \draw[flow] (\a.south) -- (\b.north);
+  \draw[flow2] (s1.south |- z4.south) -- (api.north -| s1.south);
+  \draw[flow2] (s2.south |- z4.south) -- ++(0,-0.4) -| ([xshift=-1cm]ls.north);
+\end{tikzpicture}

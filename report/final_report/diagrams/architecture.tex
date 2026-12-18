@@ -1,0 +1,81 @@
+% System architecture (SaaS style, portrait A4): client -> application -> data / external services
+\begin{tikzpicture}
+  % ---------------- client ----------------
+  \svc[3.62cm]{farmer}{1.81,0}{ic-users}{cSlate}{Farmer}{Laptop or phone}
+  \svc[3.62cm]{web}{5.627,0}{ic-browser}{cBlue}{Web App (SPA)}{React 19 · Vite}
+  \svc[3.62cm]{maps}{9.443,0}{ic-map}{cSky}{Map \& Charts}{Leaflet · Recharts}
+  \svc[3.62cm]{cache}{13.26,0}{ic-db}{cSlate}{Result Cache}{In the browser}
+  \zone[inner ysep=0.42cm]{zclient}{(farmer)(web)(maps)(cache)(-0.17,0)(15.07,0)}{cBlue}{CLIENT}
+
+  % ---------------- application ----------------
+  \svc[9.3cm]{gw}{4.65,-3.2}{ic-api}{cGreen}{API Gateway}{FastAPI on Uvicorn · REST + JSON}
+  \svc[4.74cm]{auth}{12.7,-3.2}{ic-shield}{cIndigo}{Auth \& Security}{JWT · bcrypt · CORS}
+
+  \node[tile, fill=cGreen] (core-ic) at (0.36,-4.85) {}; \pic at (core-ic) {ic-cpu};
+  \node[anchor=west, align=left, inner sep=0pt] (core-t) at (0.86,-4.85) {{\cardtitle Analysis Core}\\[0.5pt]{\cardsub\color{muted}Domain services in \texttt{app/services}}};
+  \svc[4.5cm]{s1}{2.25,-6.0}{ic-leaf}{cGreen}{Crop Engine}{Season rules + vote fusion}
+  \svc[4.5cm]{s2}{7.05,-6.0}{ic-sprout}{cTeal}{Growth Stage}{Sowing date · harvest}
+  \svc[4.5cm]{s3}{2.25,-7.4}{ic-drop}{cSky}{Moisture Engine}{5-signal stress score}
+  \svc[4.5cm]{s4}{7.05,-7.4}{ic-bulb}{cAmber}{Advisory Engine}{3--4 ranked next steps}
+  \svc[4.5cm]{s5}{2.25,-8.8}{ic-check}{cIndigo}{Field Validation}{Shape · area · district}
+  \svc[4.5cm]{s6}{7.05,-8.8}{ic-chart}{cOrange}{District Crop Prior}{Official crop share}
+  \begin{pgfonlayer}{group}
+    \node[draw=line, fill=canvas, rounded corners=6pt, line width=0.55pt, fit=(core-ic)(core-t)(s1)(s2)(s5)(s6), inner sep=0.17cm] (core) {};
+  \end{pgfonlayer}
+
+  % integration adapters
+  \node[font=\sffamily, align=center, inner sep=0pt] (ad-t) at (12.7,-4.85) {{\cardtitle Adapters}\\[0.5pt]{\cardsub\color{muted}outbound clients}};
+  \foreach \n/\t/\y in {ad1/Earth Engine client/-6.0, ad2/OpenAI client/-6.93, ad3/Weather client/-7.87, ad4/Geocoder/-8.8}
+    \node[minichip, minimum width=4.4cm] (\n) at (12.7,\y) {\t};
+  \begin{pgfonlayer}{group}
+    \node[draw=line, fill=canvas, rounded corners=6pt, line width=0.55pt, fit=(ad-t)(ad1)(ad4), inner xsep=0.17cm, inner ysep=0.22cm] (adp) {};
+  \end{pgfonlayer}
+
+  % persistence
+  \svc[4.5cm]{orm}{2.25,-10.75}{ic-layers}{cViolet}{SQLAlchemy ORM}{Models · Pydantic schemas}
+  \svc[4.5cm]{ldr}{7.05,-10.75}{ic-file}{cOrange}{Reference Loader}{Crop stats · district shapes}
+  \zone[inner ysep=0.42cm]{zapp}{(gw)(auth)(core)(adp)(orm)(ldr)}{cGreen}{APPLICATION · FASTAPI BACKEND}
+
+  % ---------------- data ----------------
+  \svc[4.5cm]{db}{2.25,-13.55}{ic-db}{cViolet}{Relational Database}{SQLite (local) · PostGIS}
+  \svc[4.5cm]{st}{7.05,-13.55}{ic-table}{cOrange}{Crop Statistics}{DES / UPAg · 22 districts}
+  \foreach \n/\t/\y in {d1/users/-14.95, d2/fields/-16.35, d3/analysis\_results/-17.75}
+    \node[minichip, minimum width=4.1cm, minimum height=0.8cm, font=\ttfamily\scriptsize] (\n) at (2.25,\y) {\t};
+  \foreach \n/\t/\y in {f1/punjab\_crop\_area\_2014\_2025.csv/-14.95, f2/punjab\_crop\_priors.json/-16.35, f3/punjab\_districts.geojson/-17.75}
+    \node[minichip, minimum width=4.1cm, minimum height=0.8cm, font=\ttfamily\scriptsize] (\n) at (7.05,\y) {\t};
+  \begin{pgfonlayer}{group}
+    \draw[line2, line width=0.6pt] (db.south) -- (d3.north) (st.south) -- (f3.north);
+  \end{pgfonlayer}
+  \zone[inner ysep=0.42cm]{zdata}{(db)(st)(d3)(f3)(-0.17,-13.55)(9.3,-18.31)}{cViolet}{DATA}
+
+  % ---------------- external ----------------
+  \svc[4.74cm]{gee}{12.7,-13.55}{ic-satellite}{cBlue}{Google Earth Engine}{Sentinel-1/2 · Landsat 8/9}
+  \svc[4.74cm]{oai}{12.7,-14.95}{ic-sparkle}{cViolet}{OpenAI}{GPT-4o-mini vision check}
+  \svc[4.74cm]{met}{12.7,-16.35}{ic-sun}{cAmber}{Open-Meteo}{ECMWF 10-day forecast}
+  \svc[4.74cm]{osm}{12.7,-17.75}{ic-globe}{cRose}{OSM Nominatim}{Village and district names}
+  \zone[inner ysep=0.42cm]{zext}{(gee)(osm)}{cAmber}{EXTERNAL SERVICES}
+
+  % ---------------- flows ----------------
+  \draw[flow] (farmer) -- (web);
+  \draw[flow2] (web) -- (maps);
+  \draw[flow2] (web.north) -- ++(0,0.3) -| (cache.north);
+  \draw[flow2] (web.south) -- (web.south |- gw.north);
+  \coordinate (m1) at ($(zclient.south)!0.5!(zapp.north)$);
+  \node[badge] at (web.south |- m1) {1};
+  \node[flowlbl, fill=none, anchor=east] at ([xshift=-0.3cm]web.south |- m1) {HTTPS};
+  \node[flowlbl, fill=none, anchor=west] at ([xshift=0.3cm]web.south |- m1) {JWT token};
+  \draw[flow2] (gw) -- (auth);
+  \node[badge] at ($(gw.east)!0.5!(auth.west)+(0,0.42)$) {2};
+  \draw[flow] (gw.south) -- (gw.south |- core.north);
+  \node[badge] at ($(gw.south)!0.5!(gw.south |- core.north)+(0.45,0)$) {3};
+  \foreach \a in {ad1,ad2,ad3,ad4} \draw[flow] (core.east |- \a) -- (adp.west |- \a);
+  \node[badge] at ($(core.east |- ad1)!0.5!(adp.west |- ad1)+(0,0.42)$) {4};
+  \draw[flow2] (adp.south -| 14.3,0) -- (gee.north -| 14.3,0);
+  \node[badge] at ($(adp.south -| 14.3,0)!0.5!(gee.north -| 14.3,0)+(0.45,0)$) {5};
+  \node[flowlbl, fill=none, anchor=east] at ($(adp.south -| 14.1,0)!0.38!(gee.north -| 14.1,0)$) {HTTPS};
+  \draw[flow] (core.south -| orm) -- (orm.north);
+  \draw[flow] (core.south -| ldr) -- (ldr.north);
+  \node[badge] at ($(core.south -| orm)!0.5!(orm.north)+(0.45,0)$) {6};
+  \draw[flow2] (orm) -- (db);
+  \draw[flow] (st) -- (ldr);
+\end{tikzpicture}

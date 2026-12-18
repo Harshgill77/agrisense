@@ -12,7 +12,9 @@ from app.services.crop.crop_classification_service import ClassificationUnavaila
 from app.services.crop.crop_features import extract_features
 from app.services.crop.crop_name_utils import normalize_crop_name
 from app.services.crop.growth_stage_service import detect_growth_stage
-from app.services.crop.season_crop_rules import covers_kharif, covers_rabi, kharif_signal, rabi_signal
+from app.services.crop.season_crop_rules import (
+    covers_kharif, covers_rabi, early_rabi_signal, kharif_crop_standing, kharif_signal, post_harvest_obs, rabi_signal,
+)
 from app.services.gee.sentinel1_service import get_s1_time_series
 from app.services.gee.sentinel2_service import get_s2_time_series
 from app.utils.analysis_window import resolve_crop_season_window
@@ -46,6 +48,27 @@ PRIOR_SOURCES = {"district_crop_prior"}
 # The district prior describes which crop a cropped field grows. When the field evidence says the
 # field is not cropped at all, the prior has nothing to add, so it abstains instead of diluting that label.
 NON_CROP_LABELS = {"Bare Soil", "Water", "Non-Crop"}
+
+# There is no field-level ground truth yet, so no prediction is shown above this.
+MAX_CONFIDENCE = 0.90
+
+
+def _field_evidence_confidence(winner: str, *signals: Optional[Dict[str, Any]]) -> Optional[float]:
+    """How sure the field's own satellite evidence is about the winning label.
+
+    The district prior says how common a crop is around the field, not what this field grows.
+    It may pick between labels and may lower confidence, but must not raise it above this.
+    A split vote (cotton vs maize) counts with the rule's own confidence in its leading guess.
+    """
+    best: Optional[float] = None
+    for signal in signals:
+        if not signal or signal.get("source") not in FIELD_EVIDENCE_SOURCES or not signal.get("label"):
+            continue
+        dist = {normalize_crop_name(k): v for k, v in (signal.get("distribution") or {}).items()}
+        if normalize_crop_name(signal["label"]) == winner or winner in dist:
+            conf = float(signal.get("confidence", 0.0))
+            best = conf if best is None else max(best, conf)
+    return best
 
 
 def _is_prior_only(active_sources: List[str]) -> bool:
@@ -181,6 +204,28 @@ def _generate_field_crop_map(geometry: Dict[str, Any], predicted_crop: str, star
         return {"type": "FeatureCollection", "features": []}
 
 
+def _rabi_start_year(day) -> int:
+    """The year the Rabi season containing `day` started (October)."""
+    return day.year - 1 if day.month <= 6 else day.year
+
+
+def _season_for_field(
+    s2_obs: List[Dict[str, Any]], start_date: str, end_date: str, peak_date: Optional[str], season_window: bool,
+) -> Tuple[str, str]:
+    """(season, basis) for this field's analysis.
+
+    In November-December the default window covers both seasons. The Kharif crop wins while it is
+    still standing (late paddy, sugarcane); once it has been cut, the field is in the Rabi season.
+    Other windows: infer_season (middle of a season window, or the NDVI peak of a custom window).
+    """
+    end = datetime.strptime(end_date[:10], "%Y-%m-%d").date()
+    if season_window and end.month >= 11:
+        if kharif_crop_standing(s2_obs, end.year):
+            return "Kharif", "Kharif crop still standing in the field (no harvest since October)"
+        return "Rabi", "Kharif crop harvested; the field is in the Rabi season"
+    return infer_season(None if season_window else peak_date, start_date, end_date)
+
+
 def _evaluate_phenological_crop_signal(
     features: Dict[str, Any],
     s2_obs: List[Dict[str, Any]],
@@ -226,9 +271,13 @@ def _evaluate_phenological_crop_signal(
         if season == "Kharif" and covers_kharif(s2_obs, end.year):
             return kharif_signal(s2_obs, s1_obs, end.year)
         if season == "Rabi":
-            rabi_start_year = end.year - 1 if end.month <= 6 else end.year
+            rabi_start_year = _rabi_start_year(end)
             if covers_rabi(s2_obs, rabi_start_year):
                 return rabi_signal(s2_obs, s1_obs, rabi_start_year)
+            if end <= datetime(rabi_start_year + 1, 1, 31).date():
+                # November-January: the Rabi crop is young. Never fall back to the peak-month rules
+                # below, which read the paddy standing in October as the current crop.
+                return early_rabi_signal(s2_obs, rabi_start_year)
 
     # Legacy peak-timing rules (used when the window does not cover the whole season)
     peak_month = 7
@@ -318,6 +367,13 @@ def _fuse_crop_signals(*signals: Optional[Dict[str, Any]]) -> Tuple[str, float, 
     confidence = votes[winner] / total_weight if total_weight else 0.5
     if _is_prior_only(active_sources):
         confidence *= PRIOR_ONLY_CONFIDENCE_SCALE
+    else:
+        # The vote share says how much the sources agree, not how often the label is right:
+        # Paddy in Sangrur reached 0.99 only because the district is 98% paddy.
+        field_conf = _field_evidence_confidence(winner, *signals)
+        if field_conf is not None:
+            confidence = min(confidence, field_conf)
+    confidence = min(confidence, MAX_CONFIDENCE)
     return winner, round(confidence, 3), active_sources
 
 
@@ -487,9 +543,10 @@ class CropAnalysisService:
 
         # 2. Season, then the physical phenology signal.
         #    A season window (1 May / 15 Oct to today) is labelled by its middle date; a custom window
-        #    by its NDVI peak when that is unambiguous.
-        season, season_basis = infer_season(
-            None if season_window else features.get("ndvi_peak_date"), start_date, end_date)
+        #    by its NDVI peak when that is unambiguous. In November-December each field is checked:
+        #    Kharif crop still standing, or already in the Rabi season.
+        season, season_basis = _season_for_field(
+            s2_obs, start_date, end_date, features.get("ndvi_peak_date"), season_window)
         phenology_signal = _evaluate_phenological_crop_signal(
             features, s2_obs, s1_obs, season=season, end_date=end_date)
 
@@ -512,8 +569,13 @@ class CropAnalysisService:
         prior_abstained = _prior_abstains(phenology_signal, gee_signal)
         normalized_crop = normalize_crop_name(crop_label)
 
-        # 5. Detect growth stage
-        stage_data = detect_growth_stage(normalized_crop, s2_obs, s1_obs)
+        # 5. Detect growth stage. For a Rabi crop use only the part after the Kharif harvest, so the
+        #    sowing date is the post-harvest low, not the June paddy transplanting.
+        stage_obs = s2_obs
+        if season == "Rabi" and normalized_crop not in NON_CROP_LABELS:
+            end_day = datetime.strptime(end_date[:10], "%Y-%m-%d").date()
+            stage_obs = post_harvest_obs(s2_obs, _rabi_start_year(end_day)) or s2_obs
+        stage_data = detect_growth_stage(normalized_crop, stage_obs, s1_obs)
         stage_data["method"] = "satellite_phenology"
 
         latest_indices = {
@@ -556,6 +618,13 @@ class CropAnalysisService:
                 "prior_only": prior_only,
                 "prior_abstained": prior_abstained,
                 "vote_shares": vote_shares,
+                "confidence_basis": (
+                    "Estimate from district statistics only (no satellite crop signature), capped at 37.5%."
+                    if prior_only else
+                    "Estimate, not field-verified: the satellite rule's own confidence for this crop. District "
+                    f"statistics can lower it but not raise it, and nothing is shown above {MAX_CONFIDENCE:.0%} "
+                    "because no field-level ground truth exists yet."
+                ),
                 "signals": {
                     "phenology": phenology_signal,
                     "gee": gee_signal,

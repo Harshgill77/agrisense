@@ -48,3 +48,8 @@ __pycache__/
 
 # Local Claude Code settings (per machine)
 .claude/settings.local.json
+
+# Rendered promo videos (~98 MB each); rebuild with report/video/tools or share separately
+report/video/*.mp4
+report/video/tools/frames/
+report/video/tools/preview/

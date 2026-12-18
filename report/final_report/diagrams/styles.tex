@@ -1,0 +1,318 @@
+% ------------------------------------------------------------------
+%  Common style for every diagram in the report (compile with XeLaTeX)
+%  Needs: tikz with arrows.meta, positioning, shapes.geometric,
+%         shapes.multipart, calc, fit, backgrounds, shadows
+% ------------------------------------------------------------------
+
+% ---------- colour palette ----------
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{ink2}{HTML}{334155}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{line}{HTML}{CBD5E1}
+\definecolor{line2}{HTML}{94A3B8}
+\definecolor{canvas}{HTML}{F8FAFC}
+\definecolor{cGreen}{HTML}{16A34A}   \definecolor{cGreenL}{HTML}{DCFCE7}  \definecolor{cGreenBg}{HTML}{F0FDF4}
+\definecolor{cBlue}{HTML}{2563EB}    \definecolor{cBlueL}{HTML}{DBEAFE}   \definecolor{cBlueBg}{HTML}{EFF6FF}
+\definecolor{cViolet}{HTML}{7C3AED}  \definecolor{cVioletL}{HTML}{EDE9FE} \definecolor{cVioletBg}{HTML}{F5F3FF}
+\definecolor{cAmber}{HTML}{D97706}   \definecolor{cAmberL}{HTML}{FEF3C7}  \definecolor{cAmberBg}{HTML}{FFFBEB}
+\definecolor{cTeal}{HTML}{0D9488}    \definecolor{cTealL}{HTML}{CCFBF1}   \definecolor{cTealBg}{HTML}{F0FDFA}
+\definecolor{cSky}{HTML}{0284C7}     \definecolor{cSkyL}{HTML}{E0F2FE}    \definecolor{cSkyBg}{HTML}{F0F9FF}
+\definecolor{cRose}{HTML}{E11D48}    \definecolor{cRoseL}{HTML}{FFE4E6}   \definecolor{cRoseBg}{HTML}{FFF1F2}
+\definecolor{cIndigo}{HTML}{4F46E5}  \definecolor{cIndigoL}{HTML}{E0E7FF} \definecolor{cIndigoBg}{HTML}{EEF2FF}
+\definecolor{cOrange}{HTML}{EA580C}  \definecolor{cOrangeL}{HTML}{FFEDD5} \definecolor{cOrangeBg}{HTML}{FFF7ED}
+\definecolor{cSlate}{HTML}{475569}   \definecolor{cSlateL}{HTML}{E2E8F0}  \definecolor{cSlateBg}{HTML}{F8FAFC}
+
+% old names, kept so that every diagram uses the same palette
+\colorlet{boxfill}{cBlueBg}
+\colorlet{datafill}{cGreenBg}
+\colorlet{extfill}{cAmberBg}
+\colorlet{decfill}{cAmberBg}
+\colorlet{endfill}{cIndigoL}
+\colorlet{dbfill}{cVioletBg}
+% stress class colours
+\definecolor{cNo}{HTML}{4ADE80}
+\definecolor{cLow}{HTML}{BEF264}
+\definecolor{cMod}{HTML}{FACC15}
+\definecolor{cHigh}{HTML}{FB923C}
+\definecolor{cSev}{HTML}{F87171}
+
+% ---------- layers: zones at the back, then cards, then arrows and text ----------
+\pgfdeclarelayer{zone}
+\pgfdeclarelayer{group}
+\pgfdeclarelayer{card}
+\pgfsetlayers{background,zone,group,card,main}
+
+\tikzset{
+  every picture/.style={font=\sffamily\small, color=ink, line cap=round, line join=round},
+  every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000\spaceskip=\fontdimen2\font\xspaceskip=0pt}},
+  softshadow/.style={drop shadow={shadow xshift=0pt, shadow yshift=-0.55pt, opacity=0.13, fill=ink},
+                     drop shadow={shadow xshift=0pt, shadow yshift=-1.5pt, opacity=0.05, fill=ink}},
+  % ---- general flowchart / UML shapes ----
+  box/.style={draw=cBlue!45, line width=0.55pt, rounded corners=3.5pt, fill=cBlueBg, align=center, text width=#1, minimum height=0.95cm, inner sep=3.5pt, softshadow},
+  box/.default=2.8cm,
+  ext/.style={draw=cAmber!60, line width=0.55pt, rounded corners=1.5pt, fill=cAmberBg, align=center, text width=#1, minimum height=0.95cm, inner sep=3.5pt, softshadow},
+  ext/.default=2.6cm,
+  data/.style={draw=cGreen!55, line width=0.55pt, rounded corners=1.5pt, fill=cGreenBg, align=center, text width=#1, minimum height=0.95cm, inner sep=3.5pt, softshadow},
+  data/.default=2.6cm,
+  term/.style={draw=cIndigo!55, line width=0.55pt, rounded corners=10pt, fill=cIndigoL, align=center, text width=#1, minimum height=0.78cm, inner sep=2.5pt, font=\sffamily\small\bfseries, softshadow},
+  term/.default=2.4cm,
+  dec/.style={draw=cAmber!75, line width=0.55pt, diamond, aspect=2.2, fill=cAmberBg, align=center, text width=#1, inner sep=0.5pt, font=\sffamily\footnotesize, softshadow},
+  dec/.default=2.2cm,
+  io/.style={draw=cGreen!55, line width=0.55pt, trapezium, trapezium left angle=72, trapezium right angle=108, trapezium stretches body, fill=cGreenBg, align=center, text width=#1, minimum height=0.85cm, inner sep=2.5pt, softshadow},
+  io/.default=3cm,
+  db/.style={draw=cViolet!55, line width=0.55pt, cylinder, shape border rotate=90, aspect=0.22, fill=cVioletBg, align=center, text width=#1, minimum height=1.15cm, inner sep=2.5pt, softshadow},
+  db/.default=2.6cm,
+  proc/.style={draw=cBlue!50, line width=0.55pt, circle, fill=cBlueBg, align=center, text width=1.75cm, inner sep=1pt, font=\sffamily\footnotesize, softshadow},
+  layer/.style={draw, rounded corners=6pt, line width=0.6pt},
+  chip/.style={draw=line, line width=0.5pt, rounded corners=3pt, fill=white, align=center, font=\sffamily\footnotesize, inner sep=3pt, minimum height=0.65cm},
+  ar/.style={-{Stealth[length=2.4mm, width=1.7mm]}, line width=0.65pt, draw=ink2},
+  biar/.style={{Stealth[length=2.4mm, width=1.7mm]}-{Stealth[length=2.4mm, width=1.7mm]}, line width=0.65pt, draw=ink2},
+  dar/.style={-{Stealth[length=2.4mm, width=1.7mm]}, line width=0.65pt, dashed, draw=ink2},
+  lb/.style={font=\sffamily\scriptsize, inner sep=1.5pt, align=center, text=ink2},
+  lbw/.style={font=\sffamily\scriptsize, inner sep=1.6pt, fill=white, align=center, text=ink2, rounded corners=2pt},
+  uc/.style={draw=cBlue!50, line width=0.55pt, ellipse, fill=cBlueBg, align=center, text width=2.9cm, inner sep=1pt, minimum height=0.9cm, font=\sffamily\footnotesize, softshadow},
+  ent/.style={draw=cIndigo!50, line width=0.55pt, rectangle split, rectangle split parts=2, rectangle split part fill={cIndigoL, white}, align=left, font=\sffamily\footnotesize, inner sep=3.5pt, text width=#1, rounded corners=1pt, softshadow},
+  ent/.default=4.2cm,
+  % ---- SaaS style architecture elements ----
+  card/.style={draw=line, line width=0.55pt, fill=white, rounded corners=5pt, softshadow},
+  tile/.style={rounded corners=3.5pt, minimum size=0.72cm, inner sep=0pt},
+  zone/.style={rounded corners=9pt, line width=0.65pt},
+  pill/.style={rounded corners=5.5pt, text=white, font=\sffamily\bfseries\scriptsize, inner xsep=6pt, inner ysep=2.6pt},
+  flow/.style={-{Stealth[length=2.6mm, width=1.9mm]}, line width=0.8pt, draw=ink2, rounded corners=5pt},
+  flow2/.style={{Stealth[length=2.6mm, width=1.9mm]}-{Stealth[length=2.6mm, width=1.9mm]}, line width=0.8pt, draw=ink2, rounded corners=5pt},
+  dflow/.style={-{Stealth[length=2.6mm, width=1.9mm]}, line width=0.8pt, draw=line2, dashed, rounded corners=5pt},
+  flowlbl/.style={font=\sffamily\scriptsize, text=ink2, fill=white, inner sep=1.8pt, rounded corners=2pt, align=center},
+  badge/.style={circle, fill=#1, text=white, font=\sffamily\bfseries\scriptsize, inner sep=0pt, minimum size=0.4cm},
+  badge/.default=cGreen,
+  minichip/.style={draw=line, line width=0.5pt, rounded corners=3pt, fill=white, font=\sffamily\scriptsize, text=ink2, inner xsep=4pt, inner ysep=2.5pt, minimum height=0.5cm},
+  icon/.style={draw=white, line width=0.8pt, line cap=round, line join=round},
+}
+
+% ---------- icons (white line icons, drawn inside a coloured tile) ----------
+\tikzset{
+  pics/ic-user/.style={code={\begin{scope}[icon]
+    \draw (0,0.085) circle (0.08);
+    \draw (-0.16,-0.19) arc (180:0:0.16 and 0.14);
+  \end{scope}}},
+  pics/ic-users/.style={code={\begin{scope}[icon]
+    \draw (-0.06,0.08) circle (0.07); \draw (-0.2,-0.18) arc (180:0:0.14 and 0.13);
+    \draw (0.1,0.11) circle (0.06); \draw (0.06,0.0) .. controls (0.16,0.02) and (0.2,-0.06) .. (0.21,-0.16);
+  \end{scope}}},
+  pics/ic-browser/.style={code={\begin{scope}[icon]
+    \draw[rounded corners=1.3pt] (-0.22,-0.17) rectangle (0.22,0.17);
+    \draw (-0.22,0.075) -- (0.22,0.075);
+    \fill[white] (-0.165,0.123) circle (0.018) (-0.115,0.123) circle (0.018) (-0.065,0.123) circle (0.018);
+  \end{scope}}},
+  pics/ic-phone/.style={code={\begin{scope}[icon]
+    \draw[rounded corners=2pt] (-0.11,-0.2) rectangle (0.11,0.2);
+    \draw (-0.035,0.15) -- (0.035,0.15); \fill[white] (0,-0.14) circle (0.02);
+  \end{scope}}},
+  pics/ic-server/.style={code={\begin{scope}[icon]
+    \draw[rounded corners=1.2pt] (-0.2,0.02) rectangle (0.2,0.19);
+    \draw[rounded corners=1.2pt] (-0.2,-0.19) rectangle (0.2,-0.02);
+    \fill[white] (-0.12,0.105) circle (0.022) (-0.12,-0.105) circle (0.022);
+    \draw (0.0,0.105) -- (0.12,0.105) (0.0,-0.105) -- (0.12,-0.105);
+  \end{scope}}},
+  pics/ic-db/.style={code={\begin{scope}[icon]
+    \draw (0,0.14) ellipse (0.17 and 0.055);
+    \draw (-0.17,0.14) -- (-0.17,-0.14) arc (180:360:0.17 and 0.055) -- (0.17,0.14);
+    \draw (-0.17,0.0) arc (180:360:0.17 and 0.055);
+  \end{scope}}},
+  pics/ic-api/.style={code={\begin{scope}[icon]
+    \draw (-0.085,0.13) -- (-0.2,0) -- (-0.085,-0.13);
+    \draw (0.085,0.13) -- (0.2,0) -- (0.085,-0.13);
+    \draw (0.035,0.165) -- (-0.035,-0.165);
+  \end{scope}}},
+  pics/ic-shield/.style={code={\begin{scope}[icon]
+    \draw (0,0.2) -- (0.165,0.135) -- (0.165,0.01) .. controls (0.165,-0.1) and (0.08,-0.17) .. (0,-0.21) .. controls (-0.08,-0.17) and (-0.165,-0.1) .. (-0.165,0.01) -- (-0.165,0.135) -- cycle;
+    \draw (-0.075,-0.005) -- (-0.02,-0.06) -- (0.08,0.05);
+  \end{scope}}},
+  pics/ic-lock/.style={code={\begin{scope}[icon]
+    \draw[rounded corners=1.2pt] (-0.15,-0.19) rectangle (0.15,0.03);
+    \draw (-0.09,0.03) -- (-0.09,0.1) arc (180:0:0.09) -- (0.09,0.03);
+    \fill[white] (0,-0.08) circle (0.026);
+  \end{scope}}},
+  pics/ic-key/.style={code={\begin{scope}[icon]
+    \draw (-0.1,0.07) circle (0.085);
+    \draw (-0.04,0.01) -- (0.18,-0.21) (0.1,-0.13) -- (0.16,-0.07) (0.05,-0.08) -- (0.1,-0.03);
+  \end{scope}}},
+  pics/ic-satellite/.style={code={\begin{scope}[icon, rotate=45]
+    \draw[rounded corners=0.8pt] (-0.06,-0.06) rectangle (0.06,0.06);
+    \draw (-0.23,-0.05) rectangle (-0.105,0.05) (0.105,-0.05) rectangle (0.23,0.05);
+    \draw (-0.105,0) -- (-0.06,0) (0.06,0) -- (0.105,0);
+    \draw (0,-0.06) -- (0,-0.12); \draw (-0.06,-0.17) arc (200:340:0.064);
+  \end{scope}}},
+  pics/ic-cloud/.style={code={\begin{scope}[icon]
+    \draw (-0.12,-0.11) arc (270:90:0.075) arc (170:20:0.105) arc (110:-90:0.085) -- cycle;
+  \end{scope}}},
+  pics/ic-sparkle/.style={code={\begin{scope}[icon]
+    \draw (-0.03,0.17) -- (0.01,0.04) -- (0.14,0.0) -- (0.01,-0.04) -- (-0.03,-0.17) -- (-0.07,-0.04) -- (-0.2,0.0) -- (-0.07,0.04) -- cycle;
+    \draw (0.15,0.12) -- (0.15,0.21) (0.105,0.165) -- (0.195,0.165);
+  \end{scope}}},
+  pics/ic-chart/.style={code={\begin{scope}[icon]
+    \draw (-0.2,-0.18) -- (0.2,-0.18);
+    \draw[rounded corners=0.6pt] (-0.15,-0.15) rectangle (-0.07,0.0) (-0.04,-0.15) rectangle (0.04,0.13) (0.07,-0.15) rectangle (0.15,0.05);
+  \end{scope}}},
+  pics/ic-layers/.style={code={\begin{scope}[icon]
+    \draw (0,0.17) -- (0.2,0.08) -- (0,-0.01) -- (-0.2,0.08) -- cycle;
+    \draw (-0.2,-0.01) -- (0,-0.1) -- (0.2,-0.01);
+    \draw (-0.2,-0.1) -- (0,-0.19) -- (0.2,-0.1);
+  \end{scope}}},
+  pics/ic-pin/.style={code={\begin{scope}[icon]
+    \draw (0,-0.21) .. controls (-0.06,-0.11) and (-0.145,-0.03) .. (-0.145,0.05) arc (180:0:0.145) .. controls (0.145,-0.03) and (0.06,-0.11) .. (0,-0.21) -- cycle;
+    \draw (0,0.05) circle (0.05);
+  \end{scope}}},
+  pics/ic-map/.style={code={\begin{scope}[icon]
+    \draw (-0.2,-0.15) -- (-0.2,0.15) -- (-0.07,0.19) -- (0.07,0.15) -- (0.2,0.19) -- (0.2,-0.11) -- (0.07,-0.15) -- (-0.07,-0.11) -- cycle;
+    \draw (-0.07,0.19) -- (-0.07,-0.11) (0.07,0.15) -- (0.07,-0.15);
+  \end{scope}}},
+  pics/ic-sun/.style={code={\begin{scope}[icon]
+    \draw (0,0) circle (0.08);
+    \foreach \a in {0,45,...,315} \draw (\a:0.13) -- (\a:0.19);
+  \end{scope}}},
+  pics/ic-gear/.style={code={\begin{scope}[icon]
+    \draw (0,0) circle (0.06); \draw (0,0) circle (0.13);
+    \foreach \a in {0,45,...,315} \draw[line width=2pt, line cap=butt] (\a:0.13) -- (\a:0.19);
+  \end{scope}}},
+  pics/ic-cpu/.style={code={\begin{scope}[icon]
+    \draw[rounded corners=1pt] (-0.125,-0.125) rectangle (0.125,0.125);
+    \draw (-0.05,-0.05) rectangle (0.05,0.05);
+    \foreach \x in {-0.06,0,0.06} {\draw (\x,0.125) -- (\x,0.19) (\x,-0.125) -- (\x,-0.19) (0.125,\x) -- (0.19,\x) (-0.125,\x) -- (-0.19,\x);}
+  \end{scope}}},
+  pics/ic-file/.style={code={\begin{scope}[icon]
+    \draw (-0.14,-0.19) -- (-0.14,0.19) -- (0.06,0.19) -- (0.14,0.11) -- (0.14,-0.19) -- cycle;
+    \draw (0.06,0.19) -- (0.06,0.11) -- (0.14,0.11);
+    \draw (-0.08,0.03) -- (0.08,0.03) (-0.08,-0.05) -- (0.08,-0.05) (-0.08,-0.13) -- (0.04,-0.13);
+  \end{scope}}},
+  pics/ic-table/.style={code={\begin{scope}[icon]
+    \draw[rounded corners=1pt] (-0.2,-0.16) rectangle (0.2,0.16);
+    \draw (-0.2,0.06) -- (0.2,0.06) (-0.2,-0.05) -- (0.2,-0.05) (-0.06,0.16) -- (-0.06,-0.16);
+  \end{scope}}},
+  pics/ic-globe/.style={code={\begin{scope}[icon]
+    \draw (0,0) circle (0.19); \draw (0,0) ellipse (0.08 and 0.19);
+    \draw (-0.19,0) -- (0.19,0);
+  \end{scope}}},
+  pics/ic-bolt/.style={code={\begin{scope}[icon]
+    \draw (0.04,0.21) -- (-0.12,-0.02) -- (0.0,-0.02) -- (-0.04,-0.21) -- (0.12,0.03) -- (0.0,0.03) -- cycle;
+  \end{scope}}},
+  pics/ic-clock/.style={code={\begin{scope}[icon]
+    \draw (0,0) circle (0.18); \draw (0,0.11) -- (0,0) -- (0.08,-0.05);
+  \end{scope}}},
+  pics/ic-leaf/.style={code={\begin{scope}[icon]
+    \draw (-0.16,-0.16) .. controls (-0.18,0.12) and (0.04,0.2) .. (0.18,0.18) .. controls (0.17,-0.02) and (0.06,-0.18) .. (-0.16,-0.16) -- cycle;
+    \draw (-0.19,-0.2) -- (0.06,0.06);
+  \end{scope}}},
+  pics/ic-drop/.style={code={\begin{scope}[icon]
+    \draw (0,0.21) .. controls (0.05,0.1) and (0.14,0.02) .. (0.14,-0.06) arc (0:-180:0.14) .. controls (-0.14,0.02) and (-0.05,0.1) .. (0,0.21) -- cycle;
+  \end{scope}}},
+  pics/ic-sprout/.style={code={\begin{scope}[icon]
+    \draw (0,-0.2) -- (0,0.04);
+    \draw (0,0.0) .. controls (-0.02,0.12) and (-0.12,0.16) .. (-0.19,0.15) .. controls (-0.19,0.06) and (-0.1,0.0) .. (0,0.0);
+    \draw (0,0.06) .. controls (0.03,0.17) and (0.12,0.21) .. (0.19,0.2) .. controls (0.19,0.11) and (0.1,0.06) .. (0,0.06);
+    \draw (-0.12,-0.2) -- (0.12,-0.2);
+  \end{scope}}},
+  pics/ic-bulb/.style={code={\begin{scope}[icon]
+    \draw (-0.05,-0.08) .. controls (-0.05,-0.02) and (-0.13,0.02) .. (-0.13,0.08) arc (180:0:0.13) .. controls (0.13,0.02) and (0.05,-0.02) .. (0.05,-0.08) -- cycle;
+    \draw (-0.05,-0.14) -- (0.05,-0.14) (-0.03,-0.2) -- (0.03,-0.2);
+  \end{scope}}},
+  pics/ic-check/.style={code={\begin{scope}[icon]
+    \draw[rounded corners=1.5pt] (-0.18,-0.18) rectangle (0.18,0.18);
+    \draw (-0.09,0.0) -- (-0.02,-0.07) -- (0.1,0.07);
+  \end{scope}}},
+  pics/ic-list/.style={code={\begin{scope}[icon]
+    \foreach \y in {0.12,0,-0.12} {\fill[white] (-0.16,\y) circle (0.022); \draw (-0.08,\y) -- (0.18,\y);}
+  \end{scope}}},
+  pics/ic-box/.style={code={\begin{scope}[icon]
+    \draw (0,0.2) -- (0.18,0.11) -- (0.18,-0.1) -- (0,-0.2) -- (-0.18,-0.1) -- (-0.18,0.11) -- cycle;
+    \draw (-0.18,0.11) -- (0,0.02) -- (0.18,0.11) (0,0.02) -- (0,-0.2);
+  \end{scope}}},
+  pics/ic-route/.style={code={\begin{scope}[icon]
+    \draw (-0.13,0.13) circle (0.05) (0.13,-0.13) circle (0.05);
+    \draw (-0.08,0.13) -- (0.06,0.13) arc (90:-90:0.065) -- (-0.06,0.0) arc (90:270:0.065) -- (0.08,-0.13);
+  \end{scope}}},
+  pics/ic-mail/.style={code={\begin{scope}[icon]
+    \draw[rounded corners=1pt] (-0.2,-0.14) rectangle (0.2,0.14);
+    \draw (-0.2,0.12) -- (0,-0.02) -- (0.2,0.12);
+  \end{scope}}},
+  pics/ic-refresh/.style={code={\begin{scope}[icon]
+    \draw (0.16,0.05) arc (20:200:0.16) (-0.16,-0.05) arc (200:380:0.16);
+    \draw (0.16,0.05) -- (0.19,0.15) (0.16,0.05) -- (0.06,0.07);
+  \end{scope}}},
+}
+
+% ---------- service card: \svc[width]{name}{x,y}{icon}{colour}{Title}{Subtitle} ----------
+\newcommand{\cardtitle}{\fontsize{9}{10.5}\selectfont\bfseries\spaceskip=\fontdimen2\font}
+\newcommand{\cardsub}{\fontsize{7.4}{8.8}\selectfont\spaceskip=\fontdimen2\font}
+\newcommand{\svc}[7][4.4cm]{%
+  \node[tile, fill=#5] (#2-ic) at ($(#3)+(-0.5*#1+0.56cm,0)$) {};
+  \pic at (#2-ic) {#4};
+  \node[anchor=west, text width=#1-1.26cm, align=left, inner sep=0pt, font=\sffamily] (#2-t) at ($(#3)+(-0.5*#1+1.06cm,0)$)
+     {{\cardtitle\color{ink}#6}\\[0.5pt]{\cardsub\color{muted}#7}};
+  \begin{pgfonlayer}{card}
+    \node[card, fit=(#2-ic)(#2-t), inner xsep=0.2cm, inner ysep=0.2cm] (#2) {};
+  \end{pgfonlayer}}
+
+% small icon tile only: \icontile{name}{x,y}{icon}{colour}
+\newcommand{\icontile}[4]{%
+  \node[tile, fill=#4] (#1) at (#2) {};
+  \pic at (#1) {#3};}
+
+% ---------- zone (group box) with a label pill: \zone[options]{name}{fit list}{colour}{LABEL} ----------
+\newcommand{\zone}[5][]{%
+  \begin{pgfonlayer}{zone}
+    \node[zone, fill=#4Bg, draw=#4!40, fit={#3}, inner sep=0.32cm, #1] (#2) {};
+    \node[pill, fill=#4, anchor=west] at ([xshift=0.35cm]#2.north west) {#5};
+  \end{pgfonlayer}}
+
+% ---------- DFD data store (open box): \dstore{node name}{x,y}{D1}{Label} ----------
+\newcommand{\dstore}[4]{%
+  \node[fill=cGreenBg, minimum height=0.78cm, text width=3.0cm, align=left, inner sep=3pt, font=\sffamily\footnotesize] (#1) at (#2) {\hspace*{0.72cm}#4};
+  \draw[cGreen!60, line width=0.6pt] (#1.north west) -- (#1.north east) (#1.south west) -- (#1.south east) (#1.north west) -- (#1.south west);
+  \draw[cGreen!60, line width=0.6pt] ([xshift=0.65cm]#1.north west) -- ([xshift=0.65cm]#1.south west);
+  \node[font=\sffamily\footnotesize\bfseries, text=cGreen!70!black] at ([xshift=0.33cm]#1.west) {#3};}
+
+% ---------- stick figure for use case diagrams: \actor{name}{x,y}{label} ----------
+\newcommand{\actor}[3]{%
+  \begin{scope}[shift={(#2)}, line width=0.75pt, draw=ink2]
+    \draw[fill=cBlueBg] (0,0.75) circle (0.2);
+    \draw (0,0.55) -- (0,0.05);
+    \draw (-0.35,0.38) -- (0.35,0.38);
+    \draw (0,0.05) -- (-0.28,-0.4);
+    \draw (0,0.05) -- (0.28,-0.4);
+    \node[font=\sffamily\footnotesize\bfseries, align=center] (#1) at (0,-0.75) {#3};
+    \coordinate (#1-c) at (0,0.3);
+  \end{scope}}
+
+% ---------- stage card with numbered badge: \stagecard[width]{name}{x,y}{colour}{number}{Title}{line 1\\line 2\\line 3} ----------
+\newcommand{\stagecard}[7][3.7cm]{%
+  \node[anchor=north west, text width=#1-0.4cm, align=left, inner sep=0pt, font=\sffamily] (#2-t) at ($(#3)+(-0.5*#1+0.2cm,0.62cm)$)
+     {\hspace*{0.52cm}{\cardtitle\color{ink}#6}\par\vspace{3pt}{\cardsub\color{ink2}#7}};
+  \node[badge=#4] at ($(#2-t.north west)+(0.2,-0.17)$) {#5};
+  \begin{pgfonlayer}{card}
+    \node[card, fit=(#2-t), inner xsep=0.2cm, inner ysep=0.2cm] (#2) {};
+    \fill[#4, rounded corners=5pt] (#2.north west) rectangle ([yshift=-2.2pt]#2.north east);
+  \end{pgfonlayer}}
+
+% ---------- database table card: \dbtable{name}{x,y top centre}{colour}{icon}{title}{key/badge/column/type,...}{last key} ----------
+\tikzset{bdg/.style={rounded corners=1.5pt, font=\sffamily\bfseries\fontsize{5.6}{6}\selectfont, inner xsep=2pt, inner ysep=1.2pt, text=white},
+         bdg PK/.style={bdg, fill=cAmber}, bdg FK/.style={bdg, fill=cBlue}, bdg UQ/.style={bdg, fill=cTeal}, bdg -/.style={draw=none, fill=none, text opacity=0}}
+\newcommand{\dbtable}[7]{%
+  \node[anchor=north, minimum width=4.9cm, minimum height=0.66cm, inner sep=0pt] (#1-h) at (#2) {};
+  \pic at ($(#1-h.west)+(0.36,0)$) {#4};
+  \node[anchor=west, text=white, font=\sffamily\cardtitle] at ($(#1-h.west)+(0.68,0)$) {#5};
+  \foreach \k/\b/\c/\t [count=\i] in {#6} {
+     \node[anchor=north west, minimum width=4.9cm, minimum height=0.4cm, inner sep=0pt] (#1-\k) at ($(#1-h.south west)+(0,{-0.4*(\i-1)-0.05})$) {};
+     \node[bdg \b] at ($(#1-\k.west)+(0.33,0)$) {\b};
+     \node[anchor=west, font=\ttfamily\fontsize{7}{8}\selectfont, inner sep=0pt] at ($(#1-\k.west)+(0.66,0)$) {\c};
+     \node[anchor=east, font=\sffamily\cardsub, text=muted, inner sep=0pt] at ($(#1-\k.east)+(-0.18,0)$) {\t};
+  }
+  \begin{pgfonlayer}{card}
+    \node[card, fit=(#1-h)(#1-#7), inner sep=0pt, inner ysep=0.06cm] (#1) {};
+    \begin{scope}
+      \clip[rounded corners=5pt] (#1.north west) rectangle (#1.south east);
+      \fill[#3] (#1.north west) rectangle (#1-h.south east);
+    \end{scope}
+  \end{pgfonlayer}}
+% crow's foot ("many") end at a point on a vertical edge: \crowfoot{(point)}{direction +1 right / -1 left}
+\newcommand{\crowfoot}[2]{\draw[line width=0.7pt, draw=ink2] ($#1+(#2*0.28,0)$) -- ($#1+(0,0.13)$) ($#1+(#2*0.28,0)$) -- #1 ($#1+(#2*0.28,0)$) -- ($#1+(0,-0.13)$);}
+\newcommand{\onebar}[2]{\draw[line width=0.7pt, draw=ink2] ($#1+(#2*0.16,0.13)$) -- ($#1+(#2*0.16,-0.13)$);}

@@ -52,6 +52,35 @@ def estimate_sowing_date(s2_obs: List[Dict[str, Any]]) -> Tuple[str, int]:
         logger.warning(f"Error parsing sowing dates: {str(e)}")
         return dates[0], 0
 
+KHARIF_CROPS = {"Paddy", "Cotton", "Maize"}
+
+
+def _harvest_evidence(crop_type: str, s2_obs: List[Dict[str, Any]]) -> str | None:
+    """Evidence text if the crop already peaked in its own season and has since been cut.
+
+    The stage rules below look at the latest NDVI, so weeds regrowing after a paddy harvest
+    (NDVI 0.17 -> 0.23, "increasing") read as "Seedling" in November. Checking the season peak first
+    prevents that. The peak must fall in the crop's own season, so paddy stubble at the start of a
+    Rabi window is not taken as a harvested wheat crop.
+    """
+    if crop_type not in KHARIF_CROPS and crop_type != "Wheat":
+        return None
+    peak = max(s2_obs, key=lambda o: o["NDVI"])
+    latest = s2_obs[-1]
+    month = int(str(peak["date"])[5:7])
+    own_season = (crop_type in KHARIF_CROPS and 7 <= month <= 11) or (crop_type == "Wheat" and 1 <= month <= 4)
+    try:
+        days_after_peak = (datetime.strptime(str(latest["date"])[:10], "%Y-%m-%d")
+                           - datetime.strptime(str(peak["date"])[:10], "%Y-%m-%d")).days
+    except ValueError:
+        return None
+    if (own_season and peak["NDVI"] >= 0.55 and latest["NDVI"] <= 0.35
+            and peak["NDVI"] - latest["NDVI"] >= 0.30 and days_after_peak >= 21):
+        return (f"Canopy peaked at NDVI {peak['NDVI']:.2f} on {str(peak['date'])[:10]} and is now down to "
+                f"{latest['NDVI']:.2f}: the crop has been harvested.")
+    return None
+
+
 def detect_growth_stage(crop_type: str, s2_obs: List[Dict[str, Any]], s1_obs: List[Dict[str, Any]]) -> Dict[str, Any]:
     """
     Determines crop growth stage, confidence level, and physical evidences from observations.
@@ -99,7 +128,17 @@ def detect_growth_stage(crop_type: str, s2_obs: List[Dict[str, Any]], s1_obs: Li
             "sowing_date": None,
             "days_since_sowing": None
         }
-        
+
+    harvested = _harvest_evidence(crop_type, s2_obs)
+    if harvested:
+        return {
+            "stage": CROP_STAGES[crop_type][-1],
+            "confidence": 0.85,
+            "evidence": [f"Days since sowing estimate: {days_since} days.", harvested],
+            "sowing_date": sowing_date,
+            "days_since_sowing": days_since,
+        }
+
     # Paddy phenological classification rules
     if crop_type == "Paddy":
         evidence.append(f"Days since sowing estimate: {days_since} days.")
@@ -190,7 +229,40 @@ def detect_growth_stage(crop_type: str, s2_obs: List[Dict[str, Any]], s1_obs: Li
             confidence = 0.80
             evidence.append(f"Cob maturity phase. NDVI declining to {latest_ndvi:.2f}.")
             
-    else: # Fallback / Wheat / Other
+    # Wheat rules: days since sowing (PAU calendar for timely sown wheat). The sowing date is the low
+    # point after the Kharif harvest (the caller passes only the Rabi part of the season).
+    elif crop_type == "Wheat":
+        evidence.append(f"Days since sowing estimate: {days_since} days.")
+        if latest_ndvi < 0.20:
+            stage = "Sowing"
+            confidence = 0.65
+            evidence.append(f"Field sown or being prepared; the crop is not visible from space yet (NDVI {latest_ndvi:.2f}).")
+        elif days_since <= 20:
+            stage = "Germination"
+            confidence = 0.70
+            evidence.append(f"Seedlings emerging. NDVI {latest_ndvi:.2f}.")
+        elif days_since <= 60:
+            stage = "Vegetative"
+            confidence = 0.75
+            evidence.append(f"Crown root initiation (about 3 weeks) and tillering. NDVI {latest_ndvi:.2f}.")
+        elif days_since <= 85:
+            stage = "Stem Extension"
+            confidence = 0.70
+            evidence.append(f"Jointing and stem growth. NDVI {latest_ndvi:.2f}.")
+        elif days_since <= 105:
+            stage = "Flowering"
+            confidence = 0.70
+            evidence.append(f"Heading and flowering, around the season's greenness peak (NDVI {latest_ndvi:.2f}).")
+        elif days_since <= 130:
+            stage = "Grain Filling"
+            confidence = 0.70
+            evidence.append(f"Grain filling. NDVI {latest_ndvi:.2f}.")
+        else:
+            stage = "Maturity"
+            confidence = 0.70
+            evidence.append(f"Crop turning golden. NDVI {latest_ndvi:.2f}.")
+
+    else: # Fallback / Other
         evidence.append(f"Days since sowing estimate: {days_since} days.")
         if latest_ndvi < 0.20:
             stage = "Sowing"

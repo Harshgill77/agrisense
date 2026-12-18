@@ -1,221 +1,221 @@
 district,lon,lat,predicted_crop,confidence,satellite_rule,flood_vh_min_db,s2_observations,s1_observations,legacy_crop
-Amritsar,74.78921,31.89872,Paddy,0.983,Paddy,-33.97,33,35,Paddy
-Amritsar,74.66288,31.84251,Paddy,0.983,Paddy,-31.41,37,35,Paddy
-Amritsar,75.21377,31.59625,Paddy,0.983,Paddy,-34.67,66,53,Paddy
-Amritsar,74.61091,31.71995,Paddy,0.983,Paddy,-30.99,34,35,Paddy
-Amritsar,74.8591,31.8406,Paddy,0.983,Paddy,-33.64,34,35,Paddy
-Amritsar,74.73764,31.75912,Paddy,0.983,Paddy,-28.86,34,35,Paddy
-Amritsar,74.56031,31.73519,Paddy,0.983,Paddy,-27.53,35,35,Paddy
-Amritsar,75.15118,31.53129,Paddy,0.983,Paddy,-27.52,37,53,Paddy
-Amritsar,75.26356,31.52755,Paddy,0.359,none,,37,53,Paddy
-Amritsar,75.18396,31.6809,Paddy,0.983,Paddy,-36.5,36,53,Paddy
-Barnala,75.54722,30.24427,Paddy,0.992,Paddy,-28.77,37,68,Paddy
-Barnala,75.60437,30.50352,Paddy,0.992,Paddy,-34.66,33,68,Paddy
-Barnala,75.41961,30.27791,Paddy,0.992,Paddy,-34.05,35,53,Paddy
-Barnala,75.48998,30.22477,Paddy,0.992,Paddy,-28.05,36,53,Paddy
-Barnala,75.34111,30.44526,Paddy,0.992,Paddy,-31.94,35,53,Paddy
-Barnala,75.36036,30.48867,Paddy,0.992,Paddy,-33.48,37,53,Paddy
-Barnala,75.63946,30.49396,Paddy,0.992,Paddy,-31.57,32,68,Paddy
-Barnala,75.34973,30.396,Paddy,0.992,Paddy,-32.95,38,53,Paddy
-Barnala,75.44361,30.20157,Paddy,0.992,Paddy,-28.97,38,53,Paddy
-Barnala,75.63191,30.40808,Paddy,0.992,Paddy,-31.48,35,68,Paddy
-Bathinda,75.26761,30.15084,Paddy,0.906,Paddy,-27.18,36,35,Paddy
-Bathinda,75.31822,30.1768,Paddy,0.906,Paddy,-30.39,36,35,Paddy
-Bathinda,74.90875,30.25514,Paddy,0.906,Paddy,-25.19,37,35,Paddy
-Bathinda,74.7966,30.13662,Paddy,0.906,Paddy,-23.47,42,35,Paddy
-Bathinda,75.25018,30.37333,Paddy,0.906,Paddy,-26.52,37,35,Paddy
-Bathinda,74.91605,30.21041,Cotton,0.566,Maize,-19.82,37,35,Paddy
-Bathinda,75.33741,30.23373,Paddy,0.906,Paddy,-24.5,37,35,Paddy
-Bathinda,75.08444,30.36582,Paddy,0.906,Paddy,-32.13,77,35,Paddy
-Bathinda,74.77558,30.01429,Paddy,0.906,Paddy,-26.82,42,35,Paddy
-Bathinda,74.80924,30.14145,Cotton,0.8,Cotton,-21.03,42,35,Paddy
-Faridkot,74.56575,30.76024,Paddy,0.995,Paddy,-34.88,40,35,Paddy
-Faridkot,74.87727,30.71663,Paddy,0.995,Paddy,-38.67,74,35,Paddy
-Faridkot,74.63876,30.62715,Paddy,0.995,Paddy,-33.9,44,35,Paddy
-Faridkot,74.68719,30.61213,Paddy,0.995,Paddy,-26.8,43,35,Paddy
-Faridkot,74.6562,30.73737,Paddy,0.995,Paddy,-35.35,42,35,Paddy
-Faridkot,74.94482,30.59728,Paddy,0.995,Paddy,-32.05,38,35,Paddy
-Faridkot,74.78813,30.75595,Paddy,0.842,Sugarcane,-21.46,38,35,Paddy
-Faridkot,74.95613,30.42522,Paddy,0.995,Paddy,-27.75,42,35,Paddy
-Faridkot,74.58342,30.771,Paddy,0.995,Paddy,-30.8,41,35,Paddy
-Faridkot,74.87765,30.54698,Paddy,0.995,Paddy,-28.82,38,35,Paddy
-Fatehgarh Sahib,76.13402,30.57917,Paddy,0.989,Paddy,-32.36,143,51,Paddy
-Fatehgarh Sahib,76.15286,30.55943,Paddy,0.989,Paddy,-27.88,68,51,Paddy
-Fatehgarh Sahib,76.17205,30.61315,Paddy,0.989,Paddy,-29.29,69,51,Paddy
-Fatehgarh Sahib,76.22266,30.65738,Paddy,0.989,Paddy,-29.97,148,51,Paddy
-Fatehgarh Sahib,76.15291,30.58343,Paddy,0.989,Paddy,-34.97,71,51,Paddy
-Fatehgarh Sahib,76.52713,30.63028,Paddy,0.989,Paddy,-30.09,67,33,Paddy
-Fatehgarh Sahib,76.41882,30.7913,Paddy,0.989,Paddy,-29.61,69,33,Paddy
-Fatehgarh Sahib,76.22997,30.57866,Paddy,0.989,Paddy,-28.66,66,33,Paddy
-Fatehgarh Sahib,76.53528,30.58845,Paddy,0.989,Paddy,-31.35,49,33,Paddy
-Fatehgarh Sahib,76.33306,30.79526,Paddy,0.989,Paddy,-25.05,70,33,Paddy
+Amritsar,74.78921,31.89872,Paddy,0.88,Paddy,-33.97,33,35,Paddy
+Amritsar,74.66288,31.84251,Paddy,0.88,Paddy,-31.41,37,35,Paddy
+Amritsar,75.21377,31.59625,Paddy,0.88,Paddy,-34.67,66,53,Paddy
+Amritsar,74.61091,31.71995,Paddy,0.88,Paddy,-30.99,34,35,Paddy
+Amritsar,74.8591,31.8406,Paddy,0.88,Paddy,-33.64,34,35,Paddy
+Amritsar,74.73764,31.75912,Paddy,0.88,Paddy,-28.86,34,35,Paddy
+Amritsar,74.56031,31.73519,Paddy,0.88,Paddy,-27.53,35,35,Paddy
+Amritsar,75.15118,31.53129,Paddy,0.88,Paddy,-27.52,37,53,Paddy
+Amritsar,75.26356,31.52755,Bare Soil,0.7,Bare Soil,,37,53,Paddy
+Amritsar,75.18396,31.6809,Paddy,0.88,Paddy,-36.5,36,53,Paddy
+Barnala,75.54722,30.24427,Paddy,0.88,Paddy,-28.77,37,68,Paddy
+Barnala,75.60437,30.50352,Paddy,0.88,Paddy,-34.66,33,68,Paddy
+Barnala,75.41961,30.27791,Paddy,0.88,Paddy,-34.05,35,53,Paddy
+Barnala,75.48998,30.22477,Paddy,0.88,Paddy,-28.05,36,53,Paddy
+Barnala,75.34111,30.44526,Paddy,0.88,Paddy,-31.94,35,53,Paddy
+Barnala,75.36036,30.48867,Paddy,0.88,Paddy,-33.48,37,53,Paddy
+Barnala,75.63946,30.49396,Paddy,0.88,Paddy,-31.57,32,68,Paddy
+Barnala,75.34973,30.396,Paddy,0.88,Paddy,-32.95,38,53,Paddy
+Barnala,75.44361,30.20157,Paddy,0.88,Paddy,-28.97,38,53,Paddy
+Barnala,75.63191,30.40808,Paddy,0.88,Paddy,-31.48,35,68,Paddy
+Bathinda,75.26761,30.15084,Paddy,0.88,Paddy,-27.18,36,35,Paddy
+Bathinda,75.31822,30.1768,Paddy,0.88,Paddy,-30.39,36,35,Paddy
+Bathinda,74.90875,30.25514,Paddy,0.88,Paddy,-25.19,37,35,Paddy
+Bathinda,74.7966,30.13662,Paddy,0.88,Paddy,-23.47,42,35,Paddy
+Bathinda,75.25018,30.37333,Paddy,0.88,Paddy,-26.52,37,35,Paddy
+Bathinda,74.91605,30.21041,Cotton,0.45,Maize,-19.82,37,35,Paddy
+Bathinda,75.33741,30.23373,Paddy,0.88,Paddy,-24.5,37,35,Paddy
+Bathinda,75.08444,30.36582,Paddy,0.88,Paddy,-32.13,77,35,Paddy
+Bathinda,74.77558,30.01429,Paddy,0.88,Paddy,-26.82,42,35,Paddy
+Bathinda,74.80924,30.14145,Cotton,0.45,Cotton,-21.03,42,35,Paddy
+Faridkot,74.56575,30.76024,Paddy,0.88,Paddy,-34.88,40,35,Paddy
+Faridkot,74.87727,30.71663,Paddy,0.88,Paddy,-38.67,74,35,Paddy
+Faridkot,74.63876,30.62715,Paddy,0.88,Paddy,-33.9,44,35,Paddy
+Faridkot,74.68719,30.61213,Paddy,0.88,Paddy,-26.8,43,35,Paddy
+Faridkot,74.6562,30.73737,Paddy,0.88,Paddy,-35.35,42,35,Paddy
+Faridkot,74.94482,30.59728,Paddy,0.88,Paddy,-32.05,38,35,Paddy
+Faridkot,74.78813,30.75595,Paddy,0.58,Sugarcane,-21.46,38,35,Paddy
+Faridkot,74.95613,30.42522,Paddy,0.88,Paddy,-27.75,42,35,Paddy
+Faridkot,74.58342,30.771,Paddy,0.88,Paddy,-30.8,41,35,Paddy
+Faridkot,74.87765,30.54698,Paddy,0.88,Paddy,-28.82,38,35,Paddy
+Fatehgarh Sahib,76.13402,30.57917,Paddy,0.88,Paddy,-32.36,143,51,Paddy
+Fatehgarh Sahib,76.15286,30.55943,Paddy,0.88,Paddy,-27.88,68,51,Paddy
+Fatehgarh Sahib,76.17205,30.61315,Paddy,0.88,Paddy,-29.29,69,51,Paddy
+Fatehgarh Sahib,76.22266,30.65738,Paddy,0.88,Paddy,-29.97,148,51,Paddy
+Fatehgarh Sahib,76.15291,30.58343,Paddy,0.88,Paddy,-34.97,71,51,Paddy
+Fatehgarh Sahib,76.52713,30.63028,Paddy,0.88,Paddy,-30.09,67,33,Paddy
+Fatehgarh Sahib,76.41882,30.7913,Paddy,0.88,Paddy,-29.61,69,33,Paddy
+Fatehgarh Sahib,76.22997,30.57866,Paddy,0.88,Paddy,-28.66,66,33,Paddy
+Fatehgarh Sahib,76.53528,30.58845,Paddy,0.88,Paddy,-31.35,49,33,Paddy
+Fatehgarh Sahib,76.33306,30.79526,Paddy,0.88,Paddy,-25.05,70,33,Paddy
 Fazilka,74.14881,30.05741,Paddy,0.827,Paddy,-27.96,41,35,Paddy
 Fazilka,74.42738,30.63616,Paddy,0.827,Paddy,-23.02,40,35,Paddy
 Fazilka,74.36588,30.55201,Paddy,0.827,Paddy,-35.44,43,35,Paddy
 Fazilka,74.29467,30.13283,Paddy,0.827,Paddy,-32.0,44,35,Paddy
-Fazilka,74.17307,30.11279,Cotton,0.845,Sugarcane,-16.54,42,35,Paddy
+Fazilka,74.17307,30.11279,Cotton,0.58,Sugarcane,-16.54,42,35,Paddy
 Fazilka,74.24263,30.23492,Paddy,0.827,Paddy,-27.05,45,35,Paddy
-Fazilka,73.92408,30.33564,Paddy,0.795,Paddy,-23.81,82,51,Other Crop
+Fazilka,73.92408,30.33564,Bare Soil,0.7,Bare Soil,,82,51,Other Crop
 Fazilka,74.40244,30.66081,Paddy,0.827,Paddy,-28.53,82,35,Paddy
-Fazilka,74.33233,30.02069,Cotton,0.845,Sugarcane,-17.95,41,35,Paddy
+Fazilka,74.33233,30.02069,Cotton,0.58,Sugarcane,-17.95,41,35,Paddy
 Fazilka,74.05774,30.3547,Paddy,0.827,Paddy,-25.39,81,51,Paddy
-Ferozepur,74.91086,31.08838,Paddy,0.998,Paddy,-26.12,35,35,Paddy
-Ferozepur,74.788,31.07418,Paddy,0.998,Paddy,-31.75,36,35,Paddy
-Ferozepur,74.78218,31.05891,Paddy,0.998,Paddy,-25.42,34,35,Paddy
-Ferozepur,74.40515,30.82982,Paddy,0.998,Paddy,-31.56,36,35,Paddy
-Ferozepur,74.81816,30.86528,Paddy,0.939,Cotton,-17.15,40,35,Paddy
-Ferozepur,74.7096,31.00818,Paddy,0.998,Paddy,-35.48,36,35,Paddy
-Ferozepur,74.65251,31.03538,Paddy,0.998,Paddy,-26.18,36,35,Paddy
-Ferozepur,74.94701,30.8892,Paddy,0.998,Paddy,-24.22,38,35,Paddy
-Ferozepur,75.06693,31.07978,Paddy,0.998,Paddy,-34.29,69,35,Paddy
-Ferozepur,74.41725,30.79768,Paddy,0.998,Paddy,-27.96,39,35,Paddy
-Gurdaspur,75.43191,32.07255,Sugarcane,0.774,Sugarcane,-20.45,33,53,Paddy
-Gurdaspur,75.51131,32.09886,Paddy,0.563,Cotton,-22.98,35,53,Paddy
-Gurdaspur,75.46754,31.83183,Paddy,0.954,Paddy,-30.86,34,53,Paddy
-Gurdaspur,75.49039,32.0188,Paddy,0.954,Paddy,-24.91,36,53,Paddy
-Gurdaspur,75.32533,31.77212,Paddy,0.954,Paddy,-30.03,37,53,Paddy
-Gurdaspur,75.35764,31.66323,Paddy,0.954,Paddy,-33.4,36,53,Paddy
-Gurdaspur,75.425,31.67751,Paddy,0.954,Paddy,-35.29,36,53,Paddy
-Gurdaspur,75.46458,31.70222,Paddy,0.954,Paddy,-29.57,33,53,Paddy
-Gurdaspur,75.2988,32.11713,Paddy,0.954,Paddy,-30.16,31,53,Paddy
-Gurdaspur,74.99788,31.92794,Paddy,0.954,Paddy,-25.93,36,53,Paddy
+Ferozepur,74.91086,31.08838,Paddy,0.88,Paddy,-26.12,35,35,Paddy
+Ferozepur,74.788,31.07418,Paddy,0.88,Paddy,-31.75,36,35,Paddy
+Ferozepur,74.78218,31.05891,Paddy,0.88,Paddy,-25.42,34,35,Paddy
+Ferozepur,74.40515,30.82982,Paddy,0.88,Paddy,-31.56,36,35,Paddy
+Ferozepur,74.81816,30.86528,Paddy,0.45,Cotton,-17.15,40,35,Paddy
+Ferozepur,74.7096,31.00818,Paddy,0.88,Paddy,-35.48,36,35,Paddy
+Ferozepur,74.65251,31.03538,Paddy,0.88,Paddy,-26.18,36,35,Paddy
+Ferozepur,74.94701,30.8892,Paddy,0.88,Paddy,-24.22,38,35,Paddy
+Ferozepur,75.06693,31.07978,Paddy,0.88,Paddy,-34.29,69,35,Paddy
+Ferozepur,74.41725,30.79768,Paddy,0.88,Paddy,-27.96,39,35,Paddy
+Gurdaspur,75.43191,32.07255,Sugarcane,0.58,Sugarcane,-20.45,33,53,Paddy
+Gurdaspur,75.51131,32.09886,Paddy,0.45,Cotton,-22.98,35,53,Paddy
+Gurdaspur,75.46754,31.83183,Paddy,0.88,Paddy,-30.86,34,53,Paddy
+Gurdaspur,75.49039,32.0188,Paddy,0.88,Paddy,-24.91,36,53,Paddy
+Gurdaspur,75.32533,31.77212,Paddy,0.88,Paddy,-30.03,37,53,Paddy
+Gurdaspur,75.35764,31.66323,Paddy,0.88,Paddy,-33.4,36,53,Paddy
+Gurdaspur,75.425,31.67751,Paddy,0.88,Paddy,-35.29,36,53,Paddy
+Gurdaspur,75.46458,31.70222,Paddy,0.88,Paddy,-29.57,33,53,Paddy
+Gurdaspur,75.2988,32.11713,Paddy,0.88,Paddy,-30.16,31,53,Paddy
+Gurdaspur,74.99788,31.92794,Paddy,0.88,Paddy,-25.93,36,53,Paddy
 Hoshiarpur,75.62949,31.94578,Paddy,0.808,Paddy,-23.69,35,53,Paddy
 Hoshiarpur,76.07551,31.24439,Paddy,0.808,Paddy,-31.2,97,51,Paddy
 Hoshiarpur,76.00767,31.28668,Paddy,0.808,Paddy,-27.03,38,51,Paddy
 Hoshiarpur,75.61337,32.00794,Paddy,0.808,Paddy,-24.64,35,53,Paddy
-Hoshiarpur,75.63392,31.96948,Maize,0.691,Cotton,-20.63,35,41,Paddy
-Hoshiarpur,75.90451,31.57534,Sugarcane,0.588,Sugarcane,-16.77,66,51,Paddy
-Hoshiarpur,75.94623,31.39411,Sugarcane,0.588,Sugarcane,-21.28,35,51,Paddy
-Hoshiarpur,75.91346,31.41824,Maize,0.691,Cotton,-22.12,34,51,Paddy
+Hoshiarpur,75.63392,31.96948,Maize,0.45,Cotton,-20.63,35,41,Paddy
+Hoshiarpur,75.90451,31.57534,Sugarcane,0.58,Sugarcane,-16.77,66,51,Paddy
+Hoshiarpur,75.94623,31.39411,Sugarcane,0.58,Sugarcane,-21.28,35,51,Paddy
+Hoshiarpur,75.91346,31.41824,Maize,0.45,Cotton,-22.12,34,51,Paddy
 Hoshiarpur,75.58473,31.66519,Paddy,0.808,Paddy,-32.05,35,53,Paddy
-Hoshiarpur,75.80239,31.62914,Sugarcane,0.588,Sugarcane,-16.99,66,36,Paddy
-Jalandhar,75.3571,31.05458,Paddy,0.969,Paddy,-30.35,30,53,Paddy
+Hoshiarpur,75.80239,31.62914,Sugarcane,0.58,Sugarcane,-16.99,66,36,Paddy
+Jalandhar,75.3571,31.05458,Paddy,0.88,Paddy,-30.35,30,53,Paddy
 Jalandhar,75.47336,31.00852,Sugarcane,0.566,Sugarcane,-21.31,33,53,Paddy
-Jalandhar,75.63855,31.53452,Paddy,0.695,Maize,-21.52,34,53,Paddy
-Jalandhar,75.20287,31.12741,Paddy,0.969,Paddy,-37.27,38,53,Paddy
-Jalandhar,75.52542,31.08064,Paddy,0.616,Cotton,-22.55,41,53,Paddy
-Jalandhar,75.60676,30.99799,Paddy,0.969,Paddy,-36.81,32,53,Paddy
-Jalandhar,75.72961,31.14395,Paddy,0.969,Paddy,-38.63,37,68,Paddy
-Jalandhar,75.67159,31.01748,Paddy,0.969,Paddy,-30.61,40,53,Paddy
-Jalandhar,75.30624,31.17478,Paddy,0.969,Paddy,-26.86,44,53,Paddy
+Jalandhar,75.63855,31.53452,Paddy,0.45,Maize,-21.52,34,53,Paddy
+Jalandhar,75.20287,31.12741,Paddy,0.88,Paddy,-37.27,38,53,Paddy
+Jalandhar,75.52542,31.08064,Paddy,0.45,Cotton,-22.55,41,53,Paddy
+Jalandhar,75.60676,30.99799,Paddy,0.88,Paddy,-36.81,32,53,Paddy
+Jalandhar,75.72961,31.14395,Paddy,0.88,Paddy,-38.63,37,68,Paddy
+Jalandhar,75.67159,31.01748,Paddy,0.88,Paddy,-30.61,40,53,Paddy
+Jalandhar,75.30624,31.17478,Paddy,0.88,Paddy,-26.86,44,53,Paddy
 Jalandhar,75.45748,31.18547,Sugarcane,0.566,Sugarcane,-22.0,42,53,Paddy
-Kapurthala,75.47564,31.57172,Paddy,0.985,Paddy,-24.72,62,53,Paddy
-Kapurthala,75.55166,31.59152,Paddy,0.985,Paddy,-26.19,71,53,Paddy
-Kapurthala,75.35844,31.46937,Paddy,0.985,Paddy,-34.59,31,53,Paddy
-Kapurthala,75.47766,31.59493,Paddy,0.985,Paddy,-34.35,64,53,Paddy
-Kapurthala,75.21943,31.36618,Paddy,0.765,Cotton,-21.9,31,53,Paddy
-Kapurthala,75.35769,31.43002,Paddy,0.985,Paddy,-31.76,32,53,Paddy
-Kapurthala,75.22596,31.40421,Paddy,0.985,Paddy,-25.12,30,53,Paddy
-Kapurthala,75.22961,31.2299,Paddy,0.985,Paddy,-28.62,38,53,Paddy
+Kapurthala,75.47564,31.57172,Paddy,0.88,Paddy,-24.72,62,53,Paddy
+Kapurthala,75.55166,31.59152,Paddy,0.88,Paddy,-26.19,71,53,Paddy
+Kapurthala,75.35844,31.46937,Paddy,0.88,Paddy,-34.59,31,53,Paddy
+Kapurthala,75.47766,31.59493,Paddy,0.88,Paddy,-34.35,64,53,Paddy
+Kapurthala,75.21943,31.36618,Paddy,0.45,Cotton,-21.9,31,53,Paddy
+Kapurthala,75.35769,31.43002,Paddy,0.88,Paddy,-31.76,32,53,Paddy
+Kapurthala,75.22596,31.40421,Paddy,0.88,Paddy,-25.12,30,53,Paddy
+Kapurthala,75.22961,31.2299,Paddy,0.88,Paddy,-28.62,38,53,Paddy
 Kapurthala,75.56025,31.61762,Paddy,0.5,Sugarcane,-18.34,69,53,Paddy
-Kapurthala,75.2298,31.32503,Paddy,0.985,Paddy,-27.95,31,53,Paddy
-Ludhiana,76.15143,30.95167,Paddy,0.994,Paddy,-26.63,73,51,Paddy
-Ludhiana,75.73982,30.96721,Paddy,0.806,Maize,-21.71,33,68,Other Crop
-Ludhiana,75.48041,30.76679,Paddy,0.994,Paddy,-31.57,34,53,Paddy
-Ludhiana,75.56322,30.6643,Paddy,0.994,Paddy,-23.4,69,53,Paddy
-Ludhiana,76.03502,30.74204,Paddy,0.994,Paddy,-24.47,70,51,Paddy
-Ludhiana,75.54628,30.77142,Paddy,0.994,Paddy,-31.69,34,53,Paddy
-Ludhiana,75.56498,30.94048,Paddy,0.756,Sugarcane,-19.3,34,53,Paddy
-Ludhiana,76.07423,30.96468,Paddy,0.994,Paddy,-26.72,160,51,Paddy
-Ludhiana,75.43906,30.64186,Paddy,0.994,Paddy,-31.8,32,53,Paddy
-Ludhiana,75.56549,30.67552,Paddy,0.994,Paddy,-32.67,65,53,Paddy
-Mansa,75.61,29.81739,Paddy,0.905,Paddy,-28.04,76,68,Paddy
-Mansa,75.4194,30.13024,Paddy,0.905,Paddy,-23.45,34,53,Paddy
-Mansa,75.23281,29.83861,Paddy,0.905,Paddy,-30.32,37,35,Paddy
-Mansa,75.4853,29.87246,Paddy,0.905,Paddy,-38.35,34,68,Paddy
-Mansa,75.32834,29.70936,Paddy,0.905,Paddy,-28.52,39,35,Paddy
-Mansa,75.67993,29.84725,Paddy,0.905,Paddy,-34.39,36,68,Paddy
-Mansa,75.62555,29.94663,Paddy,0.905,Paddy,-26.39,36,68,Paddy
-Mansa,75.66306,29.79901,Paddy,0.905,Paddy,-35.68,69,68,Paddy
-Mansa,75.62784,30.00202,Paddy,0.905,Paddy,-33.71,36,68,Paddy
-Mansa,75.51493,29.80429,Paddy,0.888,Paddy,-29.95,77,68,Other Crop
-Moga,75.0475,30.8535,Paddy,0.999,Paddy,-34.47,68,35,Paddy
-Moga,74.99736,30.60107,Paddy,0.999,Paddy,-28.22,33,35,Paddy
-Moga,75.02755,30.7802,Paddy,0.999,Paddy,-34.62,70,35,Paddy
-Moga,74.99759,30.84395,Paddy,0.999,Paddy,-32.48,37,35,Paddy
-Moga,75.1005,30.88807,Paddy,0.999,Paddy,-27.58,66,35,Paddy
-Moga,75.06376,30.75256,Paddy,0.999,Paddy,-26.54,70,35,Paddy
-Moga,75.04903,30.57079,Paddy,0.999,Paddy,-37.52,75,35,Paddy
-Moga,75.05026,30.87327,Paddy,0.999,Paddy,-34.53,72,35,Paddy
-Moga,75.18933,31.05063,Paddy,0.999,Paddy,-37.93,33,48,Paddy
-Moga,75.03527,30.67737,Paddy,0.999,Paddy,-32.29,151,35,Paddy
-Pathankot,75.63599,32.14887,Maize,0.599,Cotton,-18.93,32,36,Paddy
-Pathankot,75.75184,32.3281,Maize,0.599,Cotton,-18.96,35,36,Paddy
-Pathankot,75.4511,32.16509,Paddy,0.883,Paddy,-28.14,35,53,Paddy
-Pathankot,75.65233,32.17267,Maize,0.599,Cotton,-18.9,34,36,Paddy
-Pathankot,75.3863,32.28123,Paddy,0.883,Paddy,-28.72,30,53,Paddy
-Pathankot,75.44245,32.15744,Maize,0.599,Cotton,-22.15,32,53,Paddy
-Pathankot,75.57357,32.25579,Maize,0.599,Cotton,-18.43,36,53,Paddy
-Pathankot,75.422,32.24537,Maize,0.599,Cotton,-18.2,33,53,Paddy
+Kapurthala,75.2298,31.32503,Paddy,0.88,Paddy,-27.95,31,53,Paddy
+Ludhiana,76.15143,30.95167,Paddy,0.88,Paddy,-26.63,73,51,Paddy
+Ludhiana,75.73982,30.96721,Bare Soil,0.7,Bare Soil,,33,68,Other Crop
+Ludhiana,75.48041,30.76679,Paddy,0.88,Paddy,-31.57,34,53,Paddy
+Ludhiana,75.56322,30.6643,Paddy,0.88,Paddy,-23.4,69,53,Paddy
+Ludhiana,76.03502,30.74204,Paddy,0.88,Paddy,-24.47,70,51,Paddy
+Ludhiana,75.54628,30.77142,Paddy,0.88,Paddy,-31.69,34,53,Paddy
+Ludhiana,75.56498,30.94048,Paddy,0.58,Sugarcane,-19.3,34,53,Paddy
+Ludhiana,76.07423,30.96468,Paddy,0.88,Paddy,-26.72,160,51,Paddy
+Ludhiana,75.43906,30.64186,Paddy,0.88,Paddy,-31.8,32,53,Paddy
+Ludhiana,75.56549,30.67552,Paddy,0.88,Paddy,-32.67,65,53,Paddy
+Mansa,75.61,29.81739,Paddy,0.88,Paddy,-28.04,76,68,Paddy
+Mansa,75.4194,30.13024,Paddy,0.88,Paddy,-23.45,34,53,Paddy
+Mansa,75.23281,29.83861,Paddy,0.88,Paddy,-30.32,37,35,Paddy
+Mansa,75.4853,29.87246,Paddy,0.88,Paddy,-38.35,34,68,Paddy
+Mansa,75.32834,29.70936,Paddy,0.88,Paddy,-28.52,39,35,Paddy
+Mansa,75.67993,29.84725,Paddy,0.88,Paddy,-34.39,36,68,Paddy
+Mansa,75.62555,29.94663,Paddy,0.88,Paddy,-26.39,36,68,Paddy
+Mansa,75.66306,29.79901,Paddy,0.88,Paddy,-35.68,69,68,Paddy
+Mansa,75.62784,30.00202,Paddy,0.88,Paddy,-33.71,36,68,Paddy
+Mansa,75.51493,29.80429,Paddy,0.65,Paddy,-29.95,77,68,Other Crop
+Moga,75.0475,30.8535,Paddy,0.88,Paddy,-34.47,68,35,Paddy
+Moga,74.99736,30.60107,Paddy,0.88,Paddy,-28.22,33,35,Paddy
+Moga,75.02755,30.7802,Paddy,0.88,Paddy,-34.62,70,35,Paddy
+Moga,74.99759,30.84395,Paddy,0.88,Paddy,-32.48,37,35,Paddy
+Moga,75.1005,30.88807,Paddy,0.88,Paddy,-27.58,66,35,Paddy
+Moga,75.06376,30.75256,Paddy,0.88,Paddy,-26.54,70,35,Paddy
+Moga,75.04903,30.57079,Paddy,0.88,Paddy,-37.52,75,35,Paddy
+Moga,75.05026,30.87327,Paddy,0.88,Paddy,-34.53,72,35,Paddy
+Moga,75.18933,31.05063,Paddy,0.88,Paddy,-37.93,33,48,Paddy
+Moga,75.03527,30.67737,Paddy,0.88,Paddy,-32.29,151,35,Paddy
+Pathankot,75.63599,32.14887,Maize,0.45,Cotton,-18.93,32,36,Paddy
+Pathankot,75.75184,32.3281,Maize,0.45,Cotton,-18.96,35,36,Paddy
+Pathankot,75.4511,32.16509,Paddy,0.88,Paddy,-28.14,35,53,Paddy
+Pathankot,75.65233,32.17267,Maize,0.45,Cotton,-18.9,34,36,Paddy
+Pathankot,75.3863,32.28123,Paddy,0.88,Paddy,-28.72,30,53,Paddy
+Pathankot,75.44245,32.15744,Maize,0.45,Cotton,-22.15,32,53,Paddy
+Pathankot,75.57357,32.25579,Maize,0.45,Cotton,-18.43,36,53,Paddy
+Pathankot,75.422,32.24537,Maize,0.45,Cotton,-18.2,33,53,Paddy
 Pathankot,75.65383,32.14347,Sugarcane,0.534,Sugarcane,-16.3,34,36,Paddy
-Pathankot,75.51998,32.19487,Paddy,0.883,Paddy,-26.41,32,53,Paddy
-Patiala,76.60004,30.54165,Paddy,0.996,Paddy,-25.35,30,33,Paddy
-Patiala,76.09546,29.93748,Paddy,0.996,Paddy,-28.88,129,33,Paddy
-Patiala,76.14236,30.44997,Paddy,0.812,Sugarcane,-21.4,131,51,Paddy
-Patiala,76.13235,30.15887,Paddy,0.996,Paddy,-25.17,136,33,Paddy
-Patiala,76.10147,30.34157,Paddy,0.996,Paddy,-28.4,142,51,Paddy
-Patiala,76.20542,30.31928,Paddy,0.996,Paddy,-35.93,70,33,Paddy
-Patiala,76.58764,30.27418,Paddy,0.996,Paddy,-26.71,33,33,Paddy
-Patiala,76.55408,30.34917,Paddy,0.996,Paddy,-23.45,34,33,Paddy
-Patiala,76.54721,30.32886,Paddy,0.996,Paddy,-34.49,33,33,Paddy
-Patiala,76.71326,30.51939,Paddy,0.908,Cotton,-22.73,28,33,Paddy
+Pathankot,75.51998,32.19487,Paddy,0.88,Paddy,-26.41,32,53,Paddy
+Patiala,76.60004,30.54165,Paddy,0.88,Paddy,-25.35,30,33,Paddy
+Patiala,76.09546,29.93748,Paddy,0.88,Paddy,-28.88,129,33,Paddy
+Patiala,76.14236,30.44997,Paddy,0.58,Sugarcane,-21.4,131,51,Paddy
+Patiala,76.13235,30.15887,Paddy,0.88,Paddy,-25.17,136,33,Paddy
+Patiala,76.10147,30.34157,Paddy,0.88,Paddy,-28.4,142,51,Paddy
+Patiala,76.20542,30.31928,Paddy,0.88,Paddy,-35.93,70,33,Paddy
+Patiala,76.58764,30.27418,Paddy,0.88,Paddy,-26.71,33,33,Paddy
+Patiala,76.55408,30.34917,Paddy,0.88,Paddy,-23.45,34,33,Paddy
+Patiala,76.54721,30.32886,Paddy,0.88,Paddy,-34.49,33,33,Paddy
+Patiala,76.71326,30.51939,Paddy,0.45,Cotton,-22.73,28,33,Paddy
 Rupnagar,76.39935,31.35301,Paddy,0.855,Paddy,-23.51,71,33,Paddy
 Rupnagar,76.49064,30.7964,Paddy,0.855,Paddy,-25.48,70,33,Paddy
 Rupnagar,76.39218,30.87638,Paddy,0.855,Paddy,-28.46,73,33,Paddy
-Rupnagar,76.44719,31.15996,Maize,0.642,Sugarcane,-16.87,69,33,Paddy
-Rupnagar,76.35964,30.89323,Maize,0.807,Cotton,-19.95,74,33,Paddy
-Rupnagar,76.52956,30.8022,Maize,0.77,Maize,-18.04,68,33,Paddy
-Rupnagar,76.38207,30.89335,Maize,0.807,Cotton,-20.56,79,33,Paddy
+Rupnagar,76.44719,31.15996,Maize,0.58,Sugarcane,-16.87,69,33,Paddy
+Rupnagar,76.35964,30.89323,Maize,0.45,Cotton,-19.95,74,33,Paddy
+Rupnagar,76.52956,30.8022,Maize,0.45,Maize,-18.04,68,33,Paddy
+Rupnagar,76.38207,30.89335,Maize,0.45,Cotton,-20.56,79,33,Paddy
 Rupnagar,76.5803,30.95985,Paddy,0.855,Paddy,-26.17,67,33,Paddy
-Rupnagar,76.48032,31.17295,Maize,0.77,Maize,-22.31,73,33,Paddy
-Rupnagar,76.48209,31.18432,Maize,0.642,Sugarcane,-16.31,66,33,Paddy
-Sahibzada Ajit Singh Nagar,76.62016,30.85022,Maize,0.457,Maize,-18.89,34,33,Other Crop
-Sahibzada Ajit Singh Nagar,76.5842,30.71514,Paddy,0.943,Paddy,-25.79,71,33,Paddy
+Rupnagar,76.48032,31.17295,Maize,0.45,Maize,-22.31,73,33,Paddy
+Rupnagar,76.48209,31.18432,Maize,0.58,Sugarcane,-16.31,66,33,Paddy
+Sahibzada Ajit Singh Nagar,76.62016,30.85022,Maize,0.45,Maize,-18.89,34,33,Other Crop
+Sahibzada Ajit Singh Nagar,76.5842,30.71514,Paddy,0.88,Paddy,-25.79,71,33,Paddy
 Sahibzada Ajit Singh Nagar,76.72532,30.59868,Sugarcane,0.358,Sugarcane,-19.15,32,33,Paddy
-Sahibzada Ajit Singh Nagar,76.64339,30.69683,Paddy,0.943,Paddy,-28.01,71,33,Paddy
-Sahibzada Ajit Singh Nagar,76.56108,30.73505,Paddy,0.943,Paddy,-30.37,68,33,Paddy
-Sahibzada Ajit Singh Nagar,76.79764,30.43074,Maize,0.517,Cotton,-22.67,28,33,Paddy
-Sahibzada Ajit Singh Nagar,76.67511,30.64399,Paddy,0.943,Paddy,-31.42,67,33,Paddy
-Sahibzada Ajit Singh Nagar,76.62787,30.85832,Paddy,0.943,Paddy,-31.96,31,33,Paddy
-Sahibzada Ajit Singh Nagar,76.69491,30.69078,Maize,0.517,Cotton,-18.49,63,33,Paddy
-Sahibzada Ajit Singh Nagar,76.69478,30.79578,Paddy,0.943,Paddy,-29.92,31,33,Maize
-Sangrur,75.74204,30.32783,Paddy,0.995,Paddy,-39.93,32,68,Paddy
-Sangrur,76.02062,30.45086,Paddy,0.882,Cotton,-15.93,63,51,Cotton
-Sangrur,75.77104,29.991,Paddy,0.995,Paddy,-35.86,71,68,Paddy
-Sangrur,75.78079,29.90752,Paddy,0.882,Cotton,-17.71,74,68,Paddy
-Sangrur,76.05305,30.12718,Paddy,0.882,Cotton,-22.47,143,51,Paddy
-Sangrur,75.75061,30.46548,Paddy,0.995,Paddy,-29.63,34,68,Paddy
-Sangrur,76.01139,30.50967,Paddy,0.995,Paddy,-25.25,66,51,Paddy
-Sangrur,75.81594,29.81861,Paddy,0.995,Paddy,-30.14,147,68,Paddy
-Sangrur,75.70524,30.12026,Paddy,0.994,Paddy,-29.99,35,68,Other Crop
-Sangrur,75.89555,29.81939,Paddy,0.797,Maize,-17.63,144,68,Other Crop
-Shahid Bhagat Singh Nagar,76.27615,31.17864,Paddy,0.472,Maize,-21.07,69,51,Cotton
-Shahid Bhagat Singh Nagar,75.85091,31.21016,Paddy,0.938,Paddy,-30.67,32,51,Paddy
-Shahid Bhagat Singh Nagar,76.08002,31.01749,Paddy,0.938,Paddy,-32.94,144,51,Paddy
+Sahibzada Ajit Singh Nagar,76.64339,30.69683,Paddy,0.88,Paddy,-28.01,71,33,Paddy
+Sahibzada Ajit Singh Nagar,76.56108,30.73505,Paddy,0.88,Paddy,-30.37,68,33,Paddy
+Sahibzada Ajit Singh Nagar,76.79764,30.43074,Maize,0.45,Cotton,-22.67,28,33,Paddy
+Sahibzada Ajit Singh Nagar,76.67511,30.64399,Paddy,0.88,Paddy,-31.42,67,33,Paddy
+Sahibzada Ajit Singh Nagar,76.62787,30.85832,Paddy,0.88,Paddy,-31.96,31,33,Paddy
+Sahibzada Ajit Singh Nagar,76.69491,30.69078,Maize,0.45,Cotton,-18.49,63,33,Paddy
+Sahibzada Ajit Singh Nagar,76.69478,30.79578,Paddy,0.88,Paddy,-29.92,31,33,Maize
+Sangrur,75.74204,30.32783,Paddy,0.88,Paddy,-39.93,32,68,Paddy
+Sangrur,76.02062,30.45086,Paddy,0.45,Cotton,-15.93,63,51,Cotton
+Sangrur,75.77104,29.991,Paddy,0.88,Paddy,-35.86,71,68,Paddy
+Sangrur,75.78079,29.90752,Paddy,0.45,Cotton,-17.71,74,68,Paddy
+Sangrur,76.05305,30.12718,Paddy,0.45,Cotton,-22.47,143,51,Paddy
+Sangrur,75.75061,30.46548,Paddy,0.88,Paddy,-29.63,34,68,Paddy
+Sangrur,76.01139,30.50967,Paddy,0.88,Paddy,-25.25,66,51,Paddy
+Sangrur,75.81594,29.81861,Paddy,0.88,Paddy,-30.14,147,68,Paddy
+Sangrur,75.70524,30.12026,Paddy,0.65,Paddy,-29.99,35,68,Other Crop
+Sangrur,75.89555,29.81939,Bare Soil,0.7,Bare Soil,,144,68,Other Crop
+Shahid Bhagat Singh Nagar,76.27615,31.17864,Paddy,0.45,Maize,-21.07,69,51,Cotton
+Shahid Bhagat Singh Nagar,75.85091,31.21016,Paddy,0.88,Paddy,-30.67,32,51,Paddy
+Shahid Bhagat Singh Nagar,76.08002,31.01749,Paddy,0.88,Paddy,-32.94,144,51,Paddy
 Shahid Bhagat Singh Nagar,76.1405,31.02828,Sugarcane,0.547,Sugarcane,-15.79,152,51,Paddy
-Shahid Bhagat Singh Nagar,76.3268,31.13285,Paddy,0.472,Maize,-20.64,66,51,Paddy
-Shahid Bhagat Singh Nagar,76.22989,31.03161,Paddy,0.472,Maize,-20.89,83,51,Paddy
-Shahid Bhagat Singh Nagar,75.92013,31.11849,Paddy,0.938,Paddy,-26.44,36,51,Paddy
+Shahid Bhagat Singh Nagar,76.3268,31.13285,Paddy,0.45,Maize,-20.64,66,51,Paddy
+Shahid Bhagat Singh Nagar,76.22989,31.03161,Paddy,0.45,Maize,-20.89,83,51,Paddy
+Shahid Bhagat Singh Nagar,75.92013,31.11849,Paddy,0.88,Paddy,-26.44,36,51,Paddy
 Shahid Bhagat Singh Nagar,76.10139,31.11729,Maize,0.428,Cotton,-22.09,136,51,Paddy
-Shahid Bhagat Singh Nagar,76.02378,31.11227,Paddy,0.938,Paddy,-26.69,39,51,Paddy
+Shahid Bhagat Singh Nagar,76.02378,31.11227,Paddy,0.88,Paddy,-26.69,39,51,Paddy
 Shahid Bhagat Singh Nagar,76.00173,31.1226,Maize,0.428,Cotton,-19.2,35,51,Paddy
-Sri Muktsar Sahib,74.39136,30.33862,Paddy,0.95,Paddy,-23.84,43,35,Paddy
-Sri Muktsar Sahib,74.3407,30.29812,Paddy,0.95,Paddy,-31.9,43,35,Paddy
-Sri Muktsar Sahib,74.40994,30.16742,Paddy,0.95,Paddy,-27.91,43,35,Paddy
-Sri Muktsar Sahib,74.36961,30.28654,Paddy,0.94,Paddy,-23.16,43,35,Other Crop
-Sri Muktsar Sahib,74.45286,30.09404,Cotton,0.665,Cotton,-20.23,41,35,Paddy
-Sri Muktsar Sahib,74.46911,30.23956,Paddy,0.95,Paddy,-27.81,41,35,Paddy
+Sri Muktsar Sahib,74.39136,30.33862,Paddy,0.88,Paddy,-23.84,43,35,Paddy
+Sri Muktsar Sahib,74.3407,30.29812,Paddy,0.88,Paddy,-31.9,43,35,Paddy
+Sri Muktsar Sahib,74.40994,30.16742,Paddy,0.88,Paddy,-27.91,43,35,Paddy
+Sri Muktsar Sahib,74.36961,30.28654,Bare Soil,0.7,Bare Soil,,43,35,Other Crop
+Sri Muktsar Sahib,74.45286,30.09404,Cotton,0.45,Cotton,-20.23,41,35,Paddy
+Sri Muktsar Sahib,74.46911,30.23956,Paddy,0.88,Paddy,-27.81,41,35,Paddy
 Sri Muktsar Sahib,74.3402,30.25504,Cotton,0.558,Sugarcane,-22.29,44,35,Paddy
-Sri Muktsar Sahib,74.6013,30.14443,Paddy,0.95,Paddy,-28.35,42,35,Paddy
-Sri Muktsar Sahib,74.70278,30.51099,Paddy,0.95,Paddy,-29.58,41,35,Paddy
-Sri Muktsar Sahib,74.43067,30.52486,Paddy,0.95,Paddy,-28.35,43,35,Paddy
-Tarn Taran,74.90902,31.49593,Paddy,0.997,Paddy,-25.32,35,35,Paddy
-Tarn Taran,74.88168,31.25881,Paddy,0.997,Paddy,-25.62,43,35,Paddy
-Tarn Taran,74.96193,31.29743,Paddy,0.997,Paddy,-29.53,45,35,Paddy
-Tarn Taran,74.77884,31.18125,Paddy,0.935,Cotton,-21.14,36,35,Paddy
-Tarn Taran,75.0702,31.38672,Paddy,0.997,Paddy,-23.55,67,35,Paddy
-Tarn Taran,75.17135,31.46601,Paddy,0.894,Sugarcane,-18.5,39,53,Paddy
-Tarn Taran,74.78232,31.17496,Paddy,0.894,Sugarcane,-22.57,35,35,Paddy
-Tarn Taran,74.98723,31.22255,Paddy,0.997,Paddy,-35.36,43,35,Paddy
-Tarn Taran,74.57354,31.23387,Paddy,0.997,Paddy,-37.04,40,35,Paddy
-Tarn Taran,74.58326,31.15152,Paddy,0.997,Paddy,-27.66,36,35,Paddy
+Sri Muktsar Sahib,74.6013,30.14443,Paddy,0.88,Paddy,-28.35,42,35,Paddy
+Sri Muktsar Sahib,74.70278,30.51099,Paddy,0.88,Paddy,-29.58,41,35,Paddy
+Sri Muktsar Sahib,74.43067,30.52486,Paddy,0.88,Paddy,-28.35,43,35,Paddy
+Tarn Taran,74.90902,31.49593,Paddy,0.88,Paddy,-25.32,35,35,Paddy
+Tarn Taran,74.88168,31.25881,Paddy,0.88,Paddy,-25.62,43,35,Paddy
+Tarn Taran,74.96193,31.29743,Paddy,0.88,Paddy,-29.53,45,35,Paddy
+Tarn Taran,74.77884,31.18125,Paddy,0.45,Cotton,-21.14,36,35,Paddy
+Tarn Taran,75.0702,31.38672,Paddy,0.88,Paddy,-23.55,67,35,Paddy
+Tarn Taran,75.17135,31.46601,Paddy,0.58,Sugarcane,-18.5,39,53,Paddy
+Tarn Taran,74.78232,31.17496,Paddy,0.58,Sugarcane,-22.57,35,35,Paddy
+Tarn Taran,74.98723,31.22255,Paddy,0.88,Paddy,-35.36,43,35,Paddy
+Tarn Taran,74.57354,31.23387,Paddy,0.88,Paddy,-37.04,40,35,Paddy
+Tarn Taran,74.58326,31.15152,Paddy,0.88,Paddy,-27.66,36,35,Paddy

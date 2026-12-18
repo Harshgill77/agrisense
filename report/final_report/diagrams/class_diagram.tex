@@ -1,0 +1,43 @@
+% Class diagram of the main backend services
+\begin{tikzpicture}[cls/.style={draw=#1!55, line width=0.55pt, rectangle split, rectangle split parts=2, rectangle split part fill={#1L, white}, align=left, font=\sffamily\cardsub, inner sep=3.5pt, text width=4.55cm, rounded corners=1.5pt, softshadow},
+                    use/.style={-{Stealth[length=2.2mm, width=1.6mm, open]}, dashed, line width=0.6pt, draw=ink2},
+                    st/.style={font=\sffamily\fontsize{6.5}{7}\selectfont, text=muted}]
+  \def\xa{2.5}\def\xb{8.0}\def\xc{13.5}
+  \node[cls=cGreen, anchor=north] (crop) at (\xa,0) {\centering{\fontsize{6.5}{7}\selectfont\color{muted}\guillemotleft service\guillemotright}\\\textbf{CropAnalysisService}
+     \nodepart{two} + analyze\_field(geometry, start, end)\\-- \_fuse\_crop\_signals(signals)\\-- \_refine\_with\_prior(dist, prior)\\-- \_field\_evidence\_confidence()};
+  \node[cls=cOrange, anchor=north] (prior) at (\xa,-3.0) {\centering{\fontsize{6.5}{7}\selectfont\color{muted}\guillemotleft service\guillemotright}\\\textbf{DistrictCropPriorService}
+     \nodepart{two} + lookup\_district(geometry)\\+ predict(geometry, season)\\+ infer\_season(peak, start, end)};
+  \node[cls=cTeal, anchor=north] (rules) at (\xa,-5.65) {\centering{\fontsize{6.5}{7}\selectfont\color{muted}\guillemotleft module\guillemotright}\\\textbf{season\_crop\_rules}
+     \nodepart{two} + kharif\_signal(s2, s1, year)\\+ rabi\_signal(s2, s1, start\_year)\\+ covers\_kharif() / covers\_rabi()};
+  \node[cls=cTeal, anchor=north] (grow) at (\xa,-8.3) {\centering{\fontsize{6.5}{7}\selectfont\color{muted}\guillemotleft module\guillemotright}\\\textbf{growth\_stage\_service}
+     \nodepart{two} + estimate\_sowing\_date(s2)\\+ detect\_growth\_stage(crop, s2, s1)\\-- \_harvest\_evidence(crop, s2)};
+
+  \node[cls=cSky, anchor=north] (moist) at (\xb,0) {\centering{\fontsize{6.5}{7}\selectfont\color{muted}\guillemotleft service\guillemotright}\\\textbf{MoistureAnalysisService}
+     \nodepart{two} + analyze\_field(geometry, crop, stage)};
+  \node[cls=cSky, anchor=north] (stress) at (\xb,-2.3) {\centering{\fontsize{6.5}{7}\selectfont\color{muted}\guillemotleft module\guillemotright}\\\textbf{moisture\_stress\_service}
+     \nodepart{two} + calculate\_index\_stress(v, wet, dry)\\+ calculate\_stress\_from\_features()\\+ determine\_stress\_class(score)\\+ get\_pixel\_level\_stress()\\+ calculate\_stress\_trends(s2)};
+  \node[cls=cAmber, anchor=north] (reco) at (\xb,-5.65) {\centering{\fontsize{6.5}{7}\selectfont\color{muted}\guillemotleft module\guillemotright}\\\textbf{field\_recommendation\_service}
+     \nodepart{two} + build\_field\_recommendations(crop,\\\quad stage, stress, district, date)};
+  \node[cls=cBlue, anchor=north] (gee) at (\xb,-8.3) {\centering{\fontsize{6.5}{7}\selectfont\color{muted}\guillemotleft module\guillemotright}\\\textbf{gee (sentinel2 / 1, landsat)}
+     \nodepart{two} + get\_s2\_time\_series(geom, start, end)\\+ get\_s1\_time\_series(geom, start, end)\\+ get\_landsat\_lst\_time\_series()};
+
+  \node[cls=cIndigo, anchor=north] (val) at (\xc,0) {\centering{\fontsize{6.5}{7}\selectfont\color{muted}\guillemotleft service\guillemotright}\\\textbf{FieldValidationService}
+     \nodepart{two} + check\_coordinates\_format(coords)\\+ validate\_field(db, geometry)};
+  \node[cls=cViolet, anchor=north] (ai) at (\xc,-2.3) {\centering{\fontsize{6.5}{7}\selectfont\color{muted}\guillemotleft service\guillemotright}\\\textbf{FieldAIVerificationService}
+     \nodepart{two} + fetch\_and\_annotate\_satellite\_image()\\+ verify\_field(geometry)};
+  \node[cls=cRose, anchor=north] (geo) at (\xc,-4.6) {\centering{\fontsize{6.5}{7}\selectfont\color{muted}\guillemotleft service\guillemotright}\\\textbf{GeocodingService}
+     \nodepart{two} + reverse\_geocode(lat, lon)};
+  \node[cls=cAmber, anchor=north] (wx) at (\xc,-6.5) {\centering{\fontsize{6.5}{7}\selectfont\color{muted}\guillemotleft service\guillemotright}\\\textbf{WeatherService}
+     \nodepart{two} + get\_forecast(lat, lon)\\-- \_calculate\_vpd\_kpa(temp, rh)\\-- \_decode\_wmo\_code(code)};
+  % dependencies
+  \draw[use] (crop) -- (prior);
+  \draw[use] (crop.west) -- ++(-0.3,0) |- (rules.west);
+  \draw[use] (crop.west) ++(0,-0.3) -- ++(-0.45,0) |- (grow.west);
+  \draw[use] (crop.east) -- ++(0.35,0) |- ([yshift=0.25cm]gee.west);
+  \draw[use] (moist) -- (stress);
+  \draw[use] (moist.east) -- ++(0.3,0) |- (reco.east);
+  \draw[use] (moist.west) ++(0,-0.2) -- ++(-0.2,0) |- ([yshift=-0.25cm]gee.west);
+  \draw[use] (val) -- (ai);
+  \draw[use] (val.east) -- ++(0.3,0) |- (geo.east);
+  \node[lb, anchor=north west, text=muted] at (\xb-2.3,-10.6) {\guillemotleft module\guillemotright{} = file of functions, \guillemotleft service\guillemotright{} = class;\quad + public, -- internal;\quad dashed arrow = uses};
+\end{tikzpicture}

@@ -11,6 +11,7 @@ import {
 } from "../utils/analysisCache";
 import StagePageWrapper from "../components/StageNavigation/StagePageWrapper";
 import { AnalysisProgressCard } from "../components/Dashboard/AnalysisProgressCard";
+import FieldRecommendations from "../components/Dashboard/FieldRecommendations";
 import "./Dashboard.css";
 
 const MoistureAnalysisPage: React.FC = () => {
@@ -27,7 +28,8 @@ const MoistureAnalysisPage: React.FC = () => {
     }
 
     const cachedMoisture = getCachedMoistureResult(activeFieldId);
-    if (cachedMoisture) {
+    // Results cached before recommendations existed are re-run so the last step shows next steps.
+    if (cachedMoisture && Array.isArray(cachedMoisture.recommendations)) {
       setResult(cachedMoisture);
       setError(null);
       return;
@@ -49,6 +51,14 @@ const MoistureAnalysisPage: React.FC = () => {
           selectedFieldData.geometry,
           cropResult.cropPrediction?.label,
           cropResult.growthStage?.stage,
+          {
+            confidence: cropResult.cropPrediction?.confidence,
+            prior_only: cropResult.cropPrediction?.prior_only,
+            season: cropResult.growthStage?.season,
+            district: cropResult.area?.district,
+            sowing_date: cropResult.growthStage?.sowing_date,
+            days_since_sowing: cropResult.growthStage?.days_since_sowing,
+          },
         );
         setResult(response);
         setCachedMoistureResult(activeFieldId, response);
@@ -121,7 +131,16 @@ const MoistureAnalysisPage: React.FC = () => {
 
   return (
     <StagePageWrapper stageId="moisture">
-      <MoistureStress data={mapMoistureAnalysisToStressData(result, selectedFieldData.field_id)} />
+      <MoistureStress
+        data={mapMoistureAnalysisToStressData(result, selectedFieldData.field_id)}
+        currentStage={result.growthStage}
+      />
+      <FieldRecommendations
+        steps={result.recommendations ?? []}
+        crop={result.crop}
+        growthStage={result.growthStage}
+        stressLevel={result.stressLevel}
+      />
     </StagePageWrapper>
   );
 };

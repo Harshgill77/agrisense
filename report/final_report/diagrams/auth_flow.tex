@@ -1,0 +1,33 @@
+% Login and protected request flow with JWT
+\begin{tikzpicture}[m/.style={font=\sffamily\scriptsize, text=ink2, above, inner sep=2pt, align=center},
+                    note/.style={draw=cIndigo!35, fill=cIndigoBg, rounded corners=3pt, font=\sffamily\scriptsize, text=ink2, align=left, inner sep=3.5pt}]
+  \def\xa{2.3}\def\xb{8.4}\def\xc{14.0}
+  \svc[4.2cm]{b}{\xa,0}{ic-browser}{cBlue}{Browser}{React app}
+  \svc[4.2cm]{s}{\xb,0}{ic-server}{cGreen}{FastAPI}{auth.py · security.py}
+  \svc[4.2cm]{d}{\xc,0}{ic-db}{cViolet}{Database}{users · fields}
+  \foreach \x/\n in {\xa/b,\xb/s,\xc/d} \draw[line2, dashed, line width=0.6pt] (\n.south) -- (\x,-10.6);
+  \fill[cGreenL, draw=cGreen!50] (\xb-0.1,-1.15) rectangle (\xb+0.1,-4.75);
+  \fill[cGreenL, draw=cGreen!50] (\xb-0.1,-6.0) rectangle (\xb+0.1,-9.65);
+  % login
+  \node[pill, fill=cSlate, anchor=west] at (-0.2,-0.95) {LOGIN};
+  \draw[flow] (\xa,-1.4) -- node[m] {POST /api/auth/login\\email + password} (\xb-0.1,-1.4);
+  \node[badge=cBlue] at (\xa+0.35,-1.4) {1};
+  \draw[flow] (\xb+0.1,-2.0) -- node[m] {find user by email} (\xc,-2.0);
+  \draw[dflow, draw=ink2] (\xc,-2.5) -- node[m] {row with password\_hash} (\xb+0.1,-2.5);
+  \node[badge=cBlue] at (\xb+0.45,-2.0) {2};
+  \node[note, anchor=west] at (\xb+0.3,-3.35) {\textbf{3} bcrypt checks the password against the hash\\\textbf{4} create JWT: sub = user id, exp = 7 days, HS256};
+  \draw[dflow, draw=ink2] (\xb-0.1,-4.6) -- node[m] {200 OK · access\_token} (\xa,-4.6);
+  \node[badge=cBlue] at (\xa+0.35,-4.6) {5};
+  \node[note, anchor=west] at (\xa+0.25,-5.1) {token kept in the browser};
+  % protected call
+  \node[pill, fill=cSlate, anchor=west] at (-0.2,-5.8) {EVERY LATER REQUEST};
+  \draw[flow] (\xa,-6.3) -- node[m] {GET /api/fields\\Authorization: Bearer token} (\xb-0.1,-6.3);
+  \node[badge=cBlue] at (\xa+0.35,-6.3) {6};
+  \node[note, anchor=west] at (\xb+0.3,-7.0) {\textbf{7} check signature and expiry,\\read user id from the token};
+  \draw[flow] (\xb+0.1,-7.9) -- node[m] {fields WHERE user\_id = current user} (\xc,-7.9);
+  \node[badge=cBlue] at (\xb+0.45,-7.9) {8};
+  \draw[dflow, draw=ink2] (\xc,-8.5) -- node[m] {only this user's fields} (\xb+0.1,-8.5);
+  \draw[dflow, draw=ink2] (\xb-0.1,-9.5) -- node[m] {200 OK · JSON list} (\xa,-9.5);
+  \node[badge=cBlue] at (\xa+0.35,-9.5) {9};
+  \node[note, anchor=north, draw=cRose!40, fill=cRoseBg] at (\xb,-10.0) {Wrong or expired token $\rightarrow$ 401 Unauthorized};
+\end{tikzpicture}
