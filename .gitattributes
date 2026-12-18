@@ -1,0 +1,3 @@
+# GitHub language bar: count the application code, not data files or the project report.
+backend/data/** linguist-vendored
+report/** linguist-documentation

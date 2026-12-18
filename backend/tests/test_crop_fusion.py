@@ -4,7 +4,7 @@ from app.services.analysis.crop_analysis_service import _fuse_crop_signals, _vot
 from app.services.analysis.district_crop_prior_service import DistrictCropPriorService, infer_season
 from app.services.crop.crop_name_utils import normalize_crop_name
 
-# Known-good test field between Sangrur and Barnala (see CLAUDE.md); falls inside Barnala.
+# Known-good test field between Sangrur and Barnala; falls inside Barnala.
 TEST_FIELD = {
     "type": "Polygon",
     "coordinates": [[[75.650, 30.2450], [75.652, 30.2450], [75.652, 30.2468], [75.650, 30.2468], [75.650, 30.2450]]],

@@ -46,8 +46,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Local Claude Code settings (per machine)
-.claude/settings.local.json
 
 # Rendered promo videos (~98 MB each); rebuild with report/video/tools or share separately
 report/video/*.mp4
